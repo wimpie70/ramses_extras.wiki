@@ -1,4 +1,4 @@
-**Document Version:** 0.10.1
+**Document Version:** 0.12.0
 
 # 1. Table of Contents
 - [1. Table of Contents](#1-table-of-contents)
@@ -22,7 +22,8 @@
   - [4.6. Adding New Features](#46-adding-new-features)
 - [5. Framework Foundation](#5-framework-foundation)
   - [5.1. 🏗️ Framework Architecture Overview](#51-️-framework-architecture-overview)
-  - [5.2. 📚 Base Classes](#52--base-classes)
+  - [5.2. 🔧 Setup Framework](#52--setup-framework)
+  - [5.3. 📚 Base Classes](#53--base-classes)
   - [5.3. 🧩 Helper Modules](#53--helper-modules)
   - [5.4. 🛠️ Framework Services](#54-️-framework-services)
   - [5.5. 📖 Framework Usage Examples](#55--framework-usage-examples)
@@ -183,6 +184,13 @@ custom_components/ramses_extras/
 │   │       ├── number.py        # Feature number entities
 │   │       └── binary_sensor.py # Feature binary sensor entities
 │   │
+│   ├── sensor_control/          # Sensor source mapping feature
+│   │   ├── __init__.py
+│   │   ├── const.py
+│   │   ├── config_flow.py       # Feature-specific config flow helper
+│   │   ├── resolver.py          # SensorControlResolver implementation
+│   │   └── device_types/        # Per-device-type config handlers
+│   │
 │   ├── hvac_fan_card/           # HVAC fan card feature
 │   │   ├── __init__.py
 │   │   ├── const.py
@@ -227,6 +235,15 @@ custom_components/ramses_extras/
 │           └── sensor.py
 │
 ├── 🏛️ Framework (Reusable Foundation)
+│   ├── setup/                   # Setup and orchestration framework
+│   │   ├── __init__.py
+│   │   ├── entry.py              # Main entry point and setup pipeline
+│   │   ├── features.py           # Feature loading and management
+│   │   ├── devices.py            # Device discovery and management
+│   │   ├── cards.py              # Lovelace card deployment
+│   │   ├── utils.py              # Setup utilities
+│   │   └── yaml.py               # YAML-to-config-flow bridge
+│   │
 │   ├── base_classes/            # Base classes for inheritance
 │   │   ├── __init__.py
 │   │   ├── base_automation.py          # Automation base
@@ -300,13 +317,85 @@ custom_components/ramses_extras/
 
 ## 3.4. Integration Flow
 
-- **Step 1:** **HA Integration Loads** - `__init__.py` handles integration setup
-- **Step 2:** **ramses_cc Readiness Check** - Integration waits for ramses_cc to be loaded
-- **Step 3:** **Device Enumeration** - Access devices already discovered by ramses_cc broker
-- **Step 4:** **Feature Creation** - Feature factories create feature instances
-- **Step 5:** **Platform Forwarding** - Root platforms forward to feature platforms
-- **Step 6:** **Entity Registration** - Entities register with HA via feature platforms
-- **Step 7:** **Asset Deployment** - JavaScript cards deployed to HA config directory
+### Primary Setup Method: Config Flow
+Ramses Extras uses **config flow as the primary setup method** with optional YAML-to-config-flow bridge support.
+
+### Complete Setup Pipeline
+
+The integration follows a detailed setup pipeline orchestrated by `run_entry_setup_pipeline()` in `framework/setup/entry.py`:
+
+#### Phase 1: Entry Setup (async_setup_entry)
+1. **initialize_entry_data** - Sets up hass.data structure for integration state
+2. **setup_entity_registry_device_refresh** - Monitors entity registry for new ramses_cc entities
+
+#### Phase 2: Main Setup Pipeline (run_entry_setup_pipeline)
+1. **load_feature_definitions_and_platforms** (framework/setup/features.py)
+   - Registers default commands from features/default/commands.py
+   - Determines enabled features from config entry
+   - Imports platform modules (sensor, switch, binary_sensor, number) for each enabled feature
+   - Discovers Ramses devices and stores them in hass.data
+   - Sets up platforms for device integration
+   - Initializes WebSocket integration for real-time communication
+
+2. **setup_card_files_and_config** (framework/setup/cards.py)
+   - Discovers card features from feature directories
+   - Copies helper files to versioned deployment directory
+   - Registers cards with Home Assistant's Lovelace system
+   - Cleans up old card deployments
+   - Copies all card files to versioned deployment directories
+   - Exposes feature configuration to frontend
+
+3. **register_services** (framework/setup/entry.py)
+   - Calls async_register_feature_services from services_integration.py
+   - Imports services modules for each enabled feature
+   - Registers feature-specific services under the ramses_extras domain
+
+4. **async_setup_platforms** (framework/setup/devices.py)
+   - Coordinates device discovery with ramses_cc integration
+   - Handles retry logic when ramses_cc is not yet loaded
+   - Prevents concurrent setup attempts with global flag
+   - Calls discover_and_store_devices internally
+
+5. **validate_startup_entities_simple** (framework/setup/entry.py)
+   - Restores device feature matrix state
+   - Validates all entities are properly configured and available
+
+6. **cleanup_orphaned_devices** (framework/setup/devices.py)
+   - Removes devices with no associated entities from device registry
+   - Prevents registry bloat from removed/disabled features
+
+7. **create_and_start_feature_instances** (framework/setup/features.py)
+   - Dynamically creates feature instances using feature-specific creation functions
+   - Manages automation lifecycle for each feature
+   - Handles feature readiness events for card coordination
+   - Sets up feature-specific automations and entities
+
+### Configuration Update Flow (async_update_listener)
+When configuration entry is updated:
+1. **apply_log_level_from_entry** - Updates logging configuration
+2. **get_enabled_features_dict** - Gets new feature configuration
+3. **expose_feature_config_to_frontend** - Updates frontend configuration
+4. **Triggers reload** - If significant changes occur
+
+### YAML Support (Secondary Method)
+YAML configuration is supported as a **bridge to config flow**:
+1. **async_setup** - Registers startup event listener
+2. **_handle_startup_event** - Creates config flow entry from YAML data
+3. **Configuration Priority** - Once config flow is modified via UI, those settings take precedence over original YAML
+
+### Asset Deployment Strategy
+- **Version-based deployment**: Each integration version gets its own www directory
+- **Cleanup**: Removes legacy unversioned deployments and older versions
+- **Helper files**: Shared JavaScript utilities copied to helpers directory
+- **Feature cards**: Individual card files copied to feature-specific paths
+- **Configuration exposure**: Feature settings exposed via JavaScript
+
+### Device Discovery Strategy
+1. Try direct broker access via hass.data
+2. Try entry broker access
+3. Try integration registry
+4. Try direct gateway access
+5. Fallback to entity registry extraction
 
 ### ramses_cc Readiness and Dependency Management
 
@@ -432,6 +521,239 @@ The `Hello World Card` feature can be used as a template to develop new function
 - **Services**: Manual humidity control and configuration
 - **Platforms**: sensor, switch, number, binary_sensor
 
+### ✅ Sensor Control
+- **Purpose**: Central place to define which entities provide sensor data for each device
+- **Scope**: Indoor/outdoor temperature, humidity, CO₂ and derived absolute humidity
+- **Config Flow**: Per-device, per-metric configuration with support for:
+  - `internal` (use built-in ramses_cc/Ramses Extras entities)
+  - `external` (use an arbitrary HA sensor entity)
+  - `derived` (absolute humidity computed from temperature + relative humidity)
+  - `none` (explicitly disable a metric)
+- **Persistence**: Stores mappings in the `sensor_control` options section of the main
+  config entry. Keys are `sources` (per-device, per-metric overrides) and
+  `abs_humidity_inputs` (per-device, per-metric inputs for derived sensors).
+- **Internal Sensor Templates**: Baseline internal entity IDs are defined in
+  `features/sensor_control/const.py` via `INTERNAL_SENSOR_MAPPINGS`. Templates use
+  `{device_id}` and are expanded to real entity IDs (e.g.
+  `sensor.fan_indoor_temp_{device_id}` → `sensor.fan_indoor_temp_32_153289`).
+- **Resolver**: `SensorControlResolver` combines internal templates with user
+  overrides and validates external entities. It returns, for each metric:
+  - the effective entity ID (or `None` for derived/disabled)
+  - metadata describing the source kind and validity
+
+#### 4.3.1. Sensor Control resolver precedence and boundaries
+
+Sensor Control is intentionally limited to *choosing* which existing entities
+provide sensor inputs. It does not create new entities and it does not contain
+device-specific automation logic.
+
+The resolver applies a deterministic precedence order, per device and per
+metric:
+
+1. Compute an **internal baseline** entity ID from `INTERNAL_SENSOR_MAPPINGS`
+   (expanded from `{device_id}` templates).
+2. Apply the per-metric override from the `sensor_control` options tree:
+   - `kind = "internal"` uses the internal baseline.
+   - `kind in {"external", "external_entity"}` uses the configured `entity_id`
+     only if the entity exists in HA.
+   - `kind = "none"` disables the metric.
+3. Invalid kinds or missing external entities **fail closed**: the metric is
+   treated as unavailable (`entity_id = None`) and marked invalid in the source
+   metadata.
+
+Absolute humidity is handled differently:
+
+- `indoor_abs_humidity` and `outdoor_abs_humidity` are driven by the
+  `abs_humidity_inputs` option tree (temperature + humidity inputs, or a direct
+  absolute humidity entity).
+- The resolver reports those metrics as `kind = "derived"` when
+  `abs_humidity_inputs` is configured for that metric, otherwise as
+  `kind = "internal"`.
+
+This feature is intentionally **framework-level**. It does not create new
+entities of its own; instead it is consumed by other features.
+
+#### 4.3.1. Sensor Control, Absolute Humidity and Humidity Control
+
+Humidity Control uses `SensorControlResolver` to obtain indoor/outdoor
+temperature and humidity for each FAN device. The automation logic never
+hardcodes entity IDs:
+
+- Internal default sensors are taken from `INTERNAL_SENSOR_MAPPINGS`.
+- If the user configures an external entity for a metric, that entity is used
+  instead — as long as it exists in HA.
+- If an external entity is missing or invalid, the metric **fails closed** and is
+  treated as disabled for that device.
+
+This keeps Humidity Control logic simple and decoupled from how sensors are
+actually wired in a given installation.
+
+Absolute humidity is handled as a **hybrid** between Sensor Control and the
+default feature:
+
+1. Sensor Control stores, per device and per side (indoor/outdoor), which
+   inputs should be used to compute absolute humidity in the
+   `abs_humidity_inputs` option tree:
+
+   - `temperature.kind` can be:
+     - `internal` – use the internal temperature metric from
+       `INTERNAL_SENSOR_MAPPINGS`.
+     - `external_temp` – use a specific external temperature entity.
+     - `external_abs` – use a direct external absolute humidity entity.
+   - `humidity.kind` can be:
+     - `internal` – use the internal humidity metric from
+       `INTERNAL_SENSOR_MAPPINGS`.
+     - `external` – use a specific external humidity entity.
+     - `none` – humidity input is disabled.
+
+2. The **default feature's** absolute humidity sensors:
+
+   - `sensor.indoor_absolute_humidity_{device_id}`
+   - `sensor.outdoor_absolute_humidity_{device_id}`
+
+   are now **resolver-aware**. When they update, they:
+
+   - Use `SensorControlResolver` to read `abs_humidity_inputs` and resolve the
+     correct temperature/humidity or direct absolute humidity entity.
+   - Compute absolute humidity via the shared
+     `calculate_absolute_humidity()` helper when using temp+RH.
+   - Fall back to the original ramses_cc-based temp/RH entities when no
+     `abs_humidity_inputs` are configured for that side.
+
+3. This makes those default absolute humidity sensors the **single source of
+   truth** for:
+
+   - Humidity Control's automation decisions.
+   - The HVAC Fan Card's status display and graphs.
+
+Sensor Control itself does **not** generate absolute humidity entities; it
+only controls what goes into these default sensors.
+
+#### 4.3.2. Sensor Control and HVAC Fan Card
+
+The HVAC Fan Card also uses the same resolver via the
+`ramses_extras/get_entity_mappings` WebSocket command. For each configured
+device it receives:
+
+- Effective entity IDs for the metrics it needs to render
+- Source metadata so the card can show whether a value is internal, external,
+  derived or disabled
+
+The card then:
+
+- Renders the correct entities regardless of how they are wired.
+- Uses **color-coded indicators** to show when a metric comes from an external
+  sensor, a derived sensor, or is disabled.
+
+For absolute humidity specifically:
+
+- The resolver exposes `indoor_abs_humidity` and `outdoor_abs_humidity` in
+  `sources` as:
+  - `kind = "derived"` when `abs_humidity_inputs` are configured for that
+    metric.
+  - `kind = "internal"` when no configuration exists (the default behaviour).
+- The HVAC Fan Card's **Sensor Sources** panel includes
+  `indoor_abs_humidity` and `outdoor_abs_humidity` alongside temperature,
+  humidity and CO₂, showing them as *derived* when Sensor Control actively
+  drives the inputs.
+
+This means that Sensor Control sits squarely between **raw devices** on one
+side and **features/cards** on the other, providing a single source of truth
+for all sensor wiring.
+
+#### 4.3.3. CO₂ Support
+
+CO₂ support is currently focused on using a dedicated CO₂ device as an external
+input for a FAN:
+
+- The CO₂ device type has a **preview-only** configuration step — it does not
+  expose real mappings yet.
+- Real CO₂ mappings are configured under the **CO₂** group on the FAN device in
+  the Sensor Control config flow.
+- The resolver treats CO₂ like any other metric: it starts from internal
+  templates (if present) and then applies the per-device overrides.
+
+This architecture leaves room to later extend CO₂ behaviour without changing
+how other features consume the data.
+
+#### 4.3.4. Practical Scenarios
+
+Sensor Control is particularly valuable when you have **heterogeneous FAN
+hardware** or when built-in sensors are not representative for the rooms you
+want to ventilate or heat.
+
+- **Scenario 1 – Mixed hardware**:
+  - FAN A has a full set of internal sensors (indoor/outdoor temperature and
+    humidity).
+  - FAN B is missing some sensors.
+  - Using Sensor Control, both FANs can still participate in the same
+    automations and UI:
+    - FAN A uses internal sensors.
+    - FAN B points specific metrics to external HA sensors located in better
+      positions or on other devices.
+
+- **Scenario 2 – Non-representative internal sensors**:
+  - A FAN is installed in a technical room or attic, while the rooms of
+    interest are bedrooms or living areas.
+  - Internal temperature/humidity sensors do not reflect the target rooms.
+  - With Sensor Control, you can map those metrics to external room sensors,
+    while still using the same Humidity Control logic and HVAC Fan Card.
+
+In all cases, the resolver hides the complexity and exposes a uniform
+"effective sensors" view to consuming features.
+
+#### 4.3.5. Configuration Walkthrough (High Level)
+
+1. Enable the **Sensor Control** feature in the Ramses Extras config flow.
+2. Open the Sensor Control configuration:
+   - Select the FAN device you want to configure.
+   - Choose a metric group (indoor, outdoor, CO₂, absolute humidity).
+3. For each metric in the group, choose:
+   - **Internal** to use the default internal mapping.
+   - **External** and select an HA sensor entity.
+   - For **absolute humidity** groups:
+     - Choose between *internal/default*, *external temperature + humidity*, or
+       a *direct external absolute humidity* sensor.
+     - If you select a direct external absolute humidity sensor, Sensor Control
+       treats the default absolute humidity sensor as a pass-through for that
+       external entity (no internal calculation).
+   - **None** to explicitly disable that metric.
+4. Repeat for other groups and devices as needed.
+5. Confirm changes in the main Ramses Extras confirmation step.
+
+The Sensor Control configuration flow also provides two read-only summaries to
+make complex setups easier to reason about:
+
+- A **global overview** step in the main Ramses Extras options flow that shows
+  only non-internal mappings per device, including absolute humidity inputs.
+- A **per-device summary** in the Sensor Control group menu that lists the
+  current non-internal mappings for the selected device before you pick a
+  group to edit.
+
+Once saved, the new mappings are immediately visible to both Humidity Control
+and the HVAC Fan Card.
+
+#### 4.3.6. Data Flow Overview
+
+At a high level, the data flow with Sensor Control enabled looks like this:
+
+```text
+Device sensors (internal + external HA entities)
+           │
+           ▼
+  INTERNAL_SENSOR_MAPPINGS + user overrides
+           │
+           ▼
+  SensorControlResolver (per device, per metric)
+           │
+           ├──► Humidity Control automation (uses effective metrics)
+           │
+           └──► HVAC Fan Card (via get_entity_mappings WebSocket)
+```
+
+This makes it clear that Sensor Control is the **single source of truth** for
+which entities are used as sensor inputs across features.
+
 ### ✅ HVAC Fan Card
 - **Purpose**: Real-time HVAC system monitoring and control card
 - **UI Components**: JavaScript Lovelace card with real-time updates
@@ -445,7 +767,32 @@ The `Hello World Card` feature can be used as a template to develop new function
 - **Usage**: Can be copied and modified to create new features following established patterns
 - **Platforms**: sensor, switch, number, binary_sensor
 
+The `hello_world` feature is also the reference for keeping features **small and readable**:
+
+- **Single source of truth**: define entity templates and metadata in `features/<feature_id>/const.py` via `FEATURE_DEFINITION`.
+- **Prefer framework helpers**:
+  - Use `framework.helpers.platform.PlatformSetup` in `platforms/*.py` to avoid duplicating device iteration and entity creation patterns.
+  - Use `framework.helpers.device.core.find_ramses_device()` / `get_device_type()` for best-effort device type filtering.
+  - Use `framework.helpers.entity.core.EntityHelpers` to generate entity IDs from templates.
+- **Keep entities thin**: feature entities should mostly add feature-specific attributes/behavior; common state handling should live in framework base classes.
+- **Avoid parallel config structures**: do not introduce new ad-hoc `*_CONFIGS` / `*_CARD_CONFIG` registries outside `FEATURE_DEFINITION`.
+
 ## 4.4. Feature Structure Pattern
+
+### Feature metadata: `FEATURE_DEFINITION` (single source of truth)
+
+Each feature must expose a `FEATURE_DEFINITION` dict in `features/<feature_id>/const.py`.
+This is the **only** supported source for feature metadata consumed by the framework.
+
+The registry (`extras_registry.py`) reads `FEATURE_DEFINITION` and registers:
+
+- entity configs: `sensor_configs`, `switch_configs`, `number_configs`, `boolean_configs`
+- device mapping: `device_entity_mapping`
+- WebSocket command metadata: `websocket_commands`
+- card metadata: `card_config`
+
+Legacy/parallel const structures are not used and should not be introduced
+(e.g. `FEATURE_WEB_CONFIGS`, `<FEATURE>_CONFIG`, `<FEATURE>_CARD_CONFIG`).
 
 ```python
 # features/humidity_control/__init__.py
@@ -547,7 +894,85 @@ The framework follows a **layered architecture** approach:
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## 5.2. 📚 Base Classes
+## 5.2. 🔧 Setup Framework
+
+The setup framework provides orchestrated initialization and lifecycle management for the entire integration. Located in `framework/setup/`, it coordinates all setup phases and ensures proper dependency management.
+
+### Setup Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Setup Framework                              │
+├─────────────────────────────────────────────────────────────────┤
+│  🚀 Entry Point (entry.py)                                     │
+│  - async_setup_entry (main HA entry point)                     │
+│  - run_entry_setup_pipeline (orchestrates all setup)           │
+│  - async_update_listener (handles config changes)               │
+├─────────────────────────────────────────────────────────────────┤
+│  🎯 Feature Management (features.py)                            │
+│  - load_feature_definitions_and_platforms (early setup)        │
+│  - create_and_start_feature_instances (late setup)             │
+│  - Platform module importing and WebSocket setup               │
+├─────────────────────────────────────────────────────────────────┤
+│  🔌 Device Management (devices.py)                             │
+│  - setup_entity_registry_device_refresh (monitoring)          │
+│  - discover_and_store_devices (discovery)                      │
+│  - async_setup_platforms (coordination)                       │
+│  - cleanup_orphaned_devices (maintenance)                      │
+├─────────────────────────────────────────────────────────────────┤
+│  🎴 Card Deployment (cards.py)                                 │
+│  - setup_card_files_and_config (orchestration)                 │
+│  - Version-based deployment and cleanup                        │
+│  - Helper file management and frontend configuration           │
+├─────────────────────────────────────────────────────────────────┤
+│  🛠️ Utilities (utils.py, yaml.py)                              │
+│  - Module importing utilities                                  │
+│  - YAML-to-config-flow bridge (secondary setup method)         │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Setup Pipeline Phases
+
+#### Phase 1: Entry Setup (async_setup_entry)
+1. **initialize_entry_data** - Sets up hass.data structure
+2. **setup_entity_registry_device_refresh** - Monitors for new entities
+
+#### Phase 2: Main Setup Pipeline (run_entry_setup_pipeline)
+1. **Feature Loading** - Load definitions, import platforms, discover devices
+2. **Card Deployment** - Deploy Lovelace cards and frontend resources
+3. **Service Registration** - Register feature services
+4. **Platform Setup** - Coordinate with ramses_cc integration
+5. **Entity Validation** - Validate all entities are properly configured
+6. **Device Cleanup** - Remove orphaned devices
+7. **Feature Instances** - Create and start feature instances
+
+#### Phase 3: Configuration Updates (async_update_listener)
+- Handles configuration changes
+- Updates frontend configuration
+- Triggers reload when needed
+
+### Key Design Principles
+
+**Orchestration**: The setup framework orchestrates all initialization phases in the correct order with proper dependency management.
+
+**Modularity**: Each setup module handles a specific domain (features, devices, cards) while maintaining clear interfaces.
+
+**Robustness**: Includes retry logic, error handling, and cleanup mechanisms for reliable initialization.
+
+**Flexibility**: Supports both primary config flow setup and secondary YAML-to-config-flow bridge.
+
+**Real-time**: Provides ongoing monitoring and updates through entity registry refresh and configuration listeners.
+
+### Configuration Priority
+
+The framework establishes clear configuration priority:
+1. **Runtime data** (highest priority)
+2. **Config entry** (data/options)
+3. **YAML** (only for initial entry creation)
+
+This ensures that once users start using the config flow UI, their manual changes take precedence over any initial YAML configuration.
+
+## 5.3. 📚 Base Classes
 
 The framework provides reusable base classes that all features can inherit from:
 
@@ -572,7 +997,7 @@ The framework provides reusable base classes that all features can inherit from:
 
 ### RamsesBaseCard
 - **Purpose**: Shared base class for all Lovelace cards shipped with Ramses Extras
-- **Location**: `framework/www/ramses-base-card.js` (deployed as `/local/ramses_extras/helpers/ramses-base-card.js`)
+- **Location**: `framework/www/ramses-base-card.js` (deployed as `/local/ramses_extras/v{version}/helpers/ramses-base-card.js`)
 - **Features**:
   - Centralized lifecycle hooks (`connectedCallback`/`disconnectedCallback`) that call optional `_onConnected()` / `_onDisconnected()` overrides
   - Common `render()` implementation that gates on HASS availability, translations, card config validation, feature enablement, and the `cards_enabled` latch before delegating to `_renderContent()`
@@ -981,20 +1406,26 @@ async def async_step_matrix_confirm(self, user_input=None):
 
 ## 9.1. JavaScript Card System
 
-Ramses Extras provides a sophisticated JavaScript-based frontend system for Lovelace UI integration:
+Ramses Extras uses a modern, on-demand loading architecture for its Lovelace UI components to ensure optimal performance and cache reliability.
+
+### Bootstrap Loading (main.js)
+Instead of registering every custom card individually with Home Assistant, the integration registers a single **bootstrap resource** (`main.js`).
+
+- **On-Demand Loading**: `main.js` uses a `MutationObserver` to watch for Ramses Extras custom card tags (e.g., `<ramses-hvac-fan-card>`, `<ramses-hello-world>`) appearing in the DOM.
+- **Dynamic Imports**: When a tag is detected, the bootstrap loader dynamically calls `import()` to load the corresponding card module from its versioned path.
+- **Performance**: JavaScript files for cards are **only loaded if they are actually used** on the current dashboard page. If a dashboard doesn't contain a specific Ramses Extras card, its code is never fetched by the browser.
 
 ### Card Architecture
-- **Self-Contained Cards**: Each feature can have its own JavaScript card
-- **Framework Helpers**: Reusable JavaScript utilities for all cards
-- **Real-time Updates**: WebSocket APIs and message listeners for immediate updates
-- **Responsive Design**: Mobile-friendly card layouts and interactions
+- **Self-Contained Cards**: Each feature provides its own JavaScript card and editor module.
+- **Framework Helpers**: Reusable JavaScript utilities (validation, translations, services) are shared across all cards.
+- **Real-time Updates**: WebSocket APIs and message listeners for immediate updates.
 
 ### Base Card Pattern (RamsesBaseCard)`)
 
 All Ramses Extras Lovelace cards extend the shared base class:
 
 - **Source**: `custom_components/ramses_extras/framework/www/ramses-base-card.js`
-- **Deployed**: `/local/ramses_extras/helpers/ramses-base-card.js`
+- **Deployed**: `/local/ramses_extras/v{version}/helpers/ramses-base-card.js`
 
 The base card centralizes:
 
@@ -1026,48 +1457,71 @@ Frontend cards are gated by two backend-driven readiness mechanisms:
   - Broadcast via event: `ramses_extras_cards_enabled`
   - Used by the base card to avoid rendering cards before backend startup completes
 
-### Deployment Structure
+### Option Updates (Live Frontend Refresh)
 
-Home Assistant will only serve static frontend assets (cards, helpers, etc) from /config/www. Therefore we deploy our .js content to /config/www/ramses_extras/feature_name/. But we still develop and distribute our .js content in custom_components/ramses_extras/features/feature_name/www/feature_name/ to keep as much feature content grouped together.
+Some runtime UI behaviour depends on integration options (feature enablement, debug flags, etc.).
+To avoid polling or requiring a dashboard reload, Ramses Extras broadcasts all option updates:
 
-**Source Structure (Development Files):**
+- **Options update event (`ramses_extras_options_updated`)**
+  - Fired by the integration on every config entry update (`_async_update_listener`)
+  - Payload includes:
+    - `enabled_features`
+    - `device_feature_matrix`
+    - `debug_mode`
+    - `frontend_log_level`
+    - `log_level`
+    - `cards_enabled`
+  - Consumed by the frontend base helper (`ramses-base-card.js`) via
+    `hass.connection.subscribeEvents(...)`
+  - Updates the following runtime globals:
+    - `window.ramsesExtras.features`
+    - `window.ramsesExtras.debug`
+    - `window.ramsesExtras.frontendLogLevel`
+    - `window.ramsesExtras.logLevel`
+    - `window.ramsesExtras.cardsEnabled`
+  - All card instances re-render after an update, so feature-disabled placeholders appear/disappear immediately.
+
+### Deployment & Versioning Structure
+
+Home Assistant serves static assets from `/config/www`. To prevent browser caching issues during updates, Ramses Extras uses **versioned deployment paths**.
+
+**Source Structure (Integration Assets):**
 ```
 custom_components/ramses_extras/
-├── framework/www/                             # Reusable JavaScript utilities
-│   ├── ramses-base-card.js                     # Base class for all cards
-│   ├── paths.js                               # Environment-aware path constants
-│   ├── card-commands.js
-│   ├── card-services.js
-│   ├── card-translations.js
-│   ├── card-validation.js
-│   └── ramses-message-broker.js               # Global message handling
-├── features/hvac_fan_card/www/hvac_fan_card/  # Feature-specific cards
+├── framework/www/                             # Shared utilities
+│   ├── main.js                                # Bootstrap loader
+│   ├── ramses-base-card.js                    # Base class
+│   └── ...
+├── features/hvac_fan_card/www/hvac_fan_card/  # Feature assets
 │   ├── hvac-fan-card.js
-│   ├── hvac-fan-card-editor.js
-│   ├── message-handlers.js
-│   ├── templates/
-│   └── translations/
+│   └── ...
 ```
 
-**Target Deployment Structure:**
+**Target Deployment Structure (Versioned):**
+Assets are deployed to `/config/www/ramses_extras/v{version}/`.
+
 ```
-hass/config/www/ramses_extras/
-├── helpers/                         # Shared utilities (from framework/www/)
-│   ├── ramses-base-card.js           # Base class for all cards
-│   ├── paths.js
-│   ├── card-commands.js
-│   ├── card-services.js
-│   ├── card-translations.js
-│   ├── card-validation.js
-│   └── ramses-message-broker.js
+hass/config/www/ramses_extras/v0.12.0/
+├── helpers/                         # Shared utilities
+│   ├── main.js                      # Bootstrap loader (Registered Resource)
+│   ├── ramses-base-card.js
+│   └── ...
 └── features/                        # Feature-specific cards
-    └── hvac_fan_card/               # Each feature gets its own folder
+    └── hvac_fan_card/
         ├── hvac-fan-card.js
-        ├── hvac-fan-card-editor.js
-        ├── message-handlers.js
-        ├── templates/
-        └── translations/
+        └── ...
 ```
+
+**Resource Registration:**
+Only one entry is added to Home Assistant's `lovelace_resources`:
+- **URL**: `/local/ramses_extras/v0.12.0/helpers/main.js`
+- **Type**: `module`
+
+### Theme-Adaptive Styling
+Ramses Extras frontend cards and editors are designed to adapt to Home Assistant themes:
+
+- CSS is written using Home Assistant theme variables (e.g., `--primary-text-color`, `--secondary-text-color`, `--divider-color`, `--ha-card-background`).
+- SVG assets used by cards may also reference theme variables (e.g., airflow diagram elements using `--secondary-background-color`) so diagrams remain readable in light/dark themes.
 
 ### Visual Editor Registration Requirements
 
@@ -1089,7 +1543,7 @@ import {
   getAvailableDevices,
   normalizeDeviceDescriptor,
   filterDevicesBySlugs,
-} from '/local/ramses_extras/helpers/card-services.js';
+} from '../../helpers/card-services.js';
 ```
 
 - `getAvailableDevices()` calls the `ramses_extras/get_available_devices` WebSocket (which now returns `device_type`, `slugs`, and `slug_label` for each device).
@@ -1179,7 +1633,7 @@ def load_feature_translations(feature_name, language="en"):
 
 Cards treat **Home Assistant state** (`hass.states`) as the source of truth. Entity IDs are derived using a feature-centric mapping layer.
 
-### getRequiredEntities() via WebSocket entity mappingsgs
+### getRequiredEntities() via WebSocket entity mappings
 
 The base card provides an async `getRequiredEntities()` that loads entity IDs via:
 
@@ -1196,6 +1650,14 @@ On the backend, entity mappings are derived from each feature’s `const.py` usi
 The result is cached on the card instance (`_cachedEntities`) to avoid repeated WS calls.
 
 This keeps frontend cards and editors from hardcoding entity IDs, while still allowing advanced cards to override `getRequiredEntities()` when needed.
+
+### On-Demand Card Loading
+The architecture ensures that `.js` files for specific cards are **only loaded if they are actually needed** on the current dashboard.
+
+1.  **Bootstrap Loader**: `main.js` is the only file registered as a Lovelace resource.
+2.  **Tag Detection**: It monitors the DOM for Ramses Extras custom card tags.
+3.  **Dynamic Import**: When a tag is detected (e.g., a user navigates to a dashboard containing the HVAC card), the corresponding module is fetched via `import()`.
+4.  **Resource Efficiency**: This prevents the browser from fetching megabytes of unused card code on dashboards where they aren't displayed.
 
 ### Translation Templates
 - **Purpose**: UI localization with dynamic translation loading
@@ -1430,6 +1892,9 @@ This comprehensive troubleshooting guide covers common issues, debugging tools, 
   ```
 - With the flag set, `RamsesBaseCard` (and subclasses that use `debugLog`) emit additional console output for WebSocket calls, entity validation, and message handling.
 
+This flag is normally set by the integration based on the **Advanced Settings** option `debug_mode`.
+Changes are pushed live to the browser via the `ramses_extras_options_updated` event.
+
 ## 11.3. Working Debug Tool Examples
 
 ### SimpleEntityManager Debug (Python)
@@ -1471,6 +1936,49 @@ logger:
     custom_components.ramses_extras.framework: debug
     custom_components.ramses_extras.features: debug
 ```
+
+### Integration Advanced Settings
+
+Ramses Extras provides integration-level settings (via the options flow) that affect both backend and frontend debugging:
+
+- **`debug_mode`**
+  - Stored in the config entry options for legacy compatibility
+  - Derived from `frontend_log_level == "debug"`
+  - Exposed to the frontend as `window.ramsesExtras.debug`
+
+- **`frontend_log_level`**
+  - Stored in the config entry options
+  - Exposed to the frontend as `window.ramsesExtras.frontendLogLevel`
+  - Controls browser console logging for Ramses Extras cards/editors (frontend)
+
+- **`log_level`**
+  - Stored in the config entry options
+  - Applied at runtime to the integration logger `custom_components.ramses_extras`
+
+These settings are pushed to the frontend via the HA event `ramses_extras_options_updated`.
+
+### Relationship to Home Assistant "Debug Logging"
+
+Home Assistant has a built-in logging system (configured via the `logger:` section in YAML, or via enabling debug logging for specific integrations).
+That mechanism controls **backend Python logging** and is the authoritative way to get full server-side debug output.
+
+Ramses Extras also has integration options that are related but distinct:
+
+- **`debug_mode` (Ramses Extras option)**
+  - Legacy boolean for frontend verbosity and is exposed as `window.ramsesExtras.debug`.
+  - Derived from `frontend_log_level`.
+  - Does *not* automatically change Home Assistant logger configuration.
+
+- **`frontend_log_level` (Ramses Extras option)**
+  - Controls **frontend verbosity** (e.g. `RamsesBaseCard` console logging) and is exposed as `window.ramsesExtras.frontendLogLevel`.
+
+- **`log_level` (Ramses Extras option)**
+  - Adjusts the runtime log level for `custom_components.ramses_extras`.
+  - This is a convenience for the integration but is still separate from HA's global `logger:` config.
+
+In practice:
+- Use HA `logger:` / integration debug logging when you need **backend diagnostics**.
+- Use `frontend_log_level` when you need **frontend diagnostics** (cards/editors).
 
 ### Debug Tools Summary
 
