@@ -461,6 +461,25 @@ self.hass.bus.async_listen("ramses_device_ready_for_entities", self._on_device_r
 - **Message Codes**: Integrate with ramses_cc message code definitions
 - **Error Handling**: Use ramses_cc error patterns and handling
 
+### Device Binding Requirements
+
+**FAN Device 'bound' Trait**: When using FAN-related features, Ramses Extras requires the 'bound' trait to be defined for FAN devices in the Ramses RF configuration:
+
+```yaml
+# Example Known device IDs configuration with bound trait
+"37:168270":
+  class: REM
+"32:153289":
+  bound: "37:168270"  # FAN device bound to REM
+  class: FAN
+```
+
+**Why This Matters:**
+- **Feature Compatibility**: FAN-related features (Humidity Control, HVAC Fan Card) require properly bound devices
+- **Device Communication**: The 'bound' trait establishes the communication link between FAN and REM devices
+- **Command Execution**: Proper binding ensures commands can be sent to the correct device hierarchy
+- **State Synchronization**: Bound devices provide accurate state information for automation logic
+
 ### Initialization Dependencies
 
 **ramses_cc Readiness Requirement**: Ramses Extras **requires ramses_cc to be loaded and ready** before initialization:
