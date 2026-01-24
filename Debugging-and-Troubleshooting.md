@@ -1,7 +1,5 @@
 # Debugging and Troubleshooting
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 11.
-
 This page collects common issues, debugging tools, and configuration tips.
 
 ## Common issues and solutions

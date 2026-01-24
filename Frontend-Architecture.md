@@ -1,7 +1,5 @@
 # Frontend Architecture
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 9.
-
 ## JavaScript card system
 
 Ramses Extras uses an **on-demand loading** architecture for Lovelace UI

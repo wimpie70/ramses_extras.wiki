@@ -1,7 +1,5 @@
 # Implementation Details
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 13.
-
 ## Core algorithms and patterns
 
 ### Entity format detection

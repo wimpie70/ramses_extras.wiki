@@ -16,58 +16,59 @@ The `hello_world` feature is intended as a template for new development.
 5. Registration: feature platforms are registered with Home Assistant.
 6. Operation: the feature runs independently (entities, services, automations, cards).
 
-## Current features (summary)
+## Feature structure pattern
 
-### Default
+### Feature metadata: `FEATURE_DEFINITION`
 
-- Purpose: shared/common functionality used by other features.
-- Provides: base entities and common WebSocket commands.
+Each feature exposes a `FEATURE_DEFINITION` dict in `features/<feature_id>/const.py`.
+This is the **single source of truth** for feature metadata consumed by the framework.
 
-### Humidity Control
+The feature registry reads `FEATURE_DEFINITION` to register, among other things:
 
-- Purpose: humidity-based ventilation control.
-- Automations: Python-based (no YAML automation rules).
+- entity configs (per platform)
+- device-to-entity mappings
+- WebSocket command metadata
+- card metadata
 
-### Sensor Control
+Avoid adding parallel const structures (for example: `FEATURE_WEB_CONFIGS`,
+`<FEATURE>_CONFIG`, `<FEATURE>_CARD_CONFIG`).
 
-- Purpose: central place to decide which entities provide sensor inputs per device.
-- Scope: indoor/outdoor temperature, humidity, CO₂, and derived absolute humidity.
+## Feature components
 
-#### Resolver boundaries and precedence
+Each feature has a predictable structure. Some parts are optional depending on what the
+feature needs.
 
-Sensor Control is intentionally limited to selecting which existing entities provide
-sensor inputs. It does not create new entities and it does not contain device-specific
-automation logic.
+Required:
 
-The resolver applies precedence per device and per metric:
+- `__init__.py` feature factory functions
+- `const.py` feature constants and feature definition
 
-1. Compute internal baseline entity ID from internal templates.
-2. Apply user overrides.
-3. Missing/invalid external entities fail closed (treated as unavailable).
+Optional:
 
-Absolute humidity is handled as a hybrid:
+- `automation.py` Python automation logic (no YAML automation rules)
+- `services.py` service implementations
+- `entities.py` feature entity orchestration/helpers
+- `config.py` feature-specific configuration manager
+- `platforms/` platform implementations for Home Assistant entities
+- `www/` JavaScript Lovelace cards and editors
+- `websocket_commands.py` WebSocket command handlers
 
-- Sensor Control stores inputs (temperature + RH, or direct abs humidity entity).
-- The default feature provides resolver-aware absolute humidity sensors.
+## Adding a new feature
 
-### HVAC Fan Card
+The `hello_world` feature can be used as a template.
 
-- Purpose: advanced Lovelace card for FAN monitoring/control.
-- Uses `ramses_extras/get_entity_mappings` to resolve entity IDs.
+High-level steps:
 
-### Ramses Debugger
-
-- Purpose: debugging tools for protocol analysis.
-- Provides: traffic analyser, log explorer, packet log explorer.
-
-## Contents
-
-- How features work
-- Feature lifecycle
-- Current features
-- Feature structure pattern
-- Feature components
-- Adding new features
+1. Copy `custom_components/ramses_extras/features/hello_world/` to
+   `custom_components/ramses_extras/features/<your_feature_id>/`.
+2. Register the feature in `AVAILABLE_FEATURES` in the root `const.py`.
+3. Add an options-flow step in `config_flow.py` (typically a method named
+   `async_step_feature_<your_feature_id>()`).
+4. Restart Home Assistant, enable the feature in the options flow, and verify:
+   - entities are created
+   - services work
+   - cards load (if applicable)
+   - logs look clean
 
 Back to: [Home](Home)
 Prev: [System Architecture](System-Architecture)

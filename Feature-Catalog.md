@@ -7,6 +7,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 ## Default feature
 
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />
+
 - Purpose:
   - Common/shared functionality used by other features.
 - Provides:
@@ -16,6 +18,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Always enabled (not listed in the feature selection UI).
 
 ## HVAC Fan Card
+
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" width="96" />
 
 - Purpose:
   - A .js card for monitoring and controlling FAN devices.
@@ -33,6 +37,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 ## Humidity Control
 
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />
+
 - Purpose:
   - Humidity-based ventilation control.
 - Provides:
@@ -45,6 +51,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 ## Sensor Control
 
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />
+
 - Purpose:
   - Mapping of sensors. Change what entities are being used instead of the standard entities.
   - (temperature/humidity/CO₂/absolute humidity).
@@ -56,6 +64,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Select sensors to map and choose what entities to use instead.
 
 ## Ramses Debugger
+
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" width="96" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" width="96" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" width="96" />
 
 - Purpose:
   - Advanced debugging tools for protocol analysis and troubleshooting.
@@ -71,6 +81,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Add and configure the debugger cards.
 
 ## Hello World (developer example)
+
+<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />
 
 - Purpose:
   - Example and Template feature for developers.

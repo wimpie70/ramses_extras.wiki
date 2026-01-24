@@ -1,7 +1,5 @@
 # API Reference
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 12.
-
 This is a **high-level** reference of commonly used (or externally visible)
 interfaces. The internal framework evolves quickly; for full details, refer to
 the source and docstrings.

@@ -1,7 +1,5 @@
 # Entity Management
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 7.
-
 ## SimpleEntityManager
 
 `SimpleEntityManager` encapsulates:

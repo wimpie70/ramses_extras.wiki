@@ -1,7 +1,5 @@
 # Device Feature Management
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 6.
-
 ## Overview
 
 Ramses Extras supports **per-device feature management**, allowing users to enable

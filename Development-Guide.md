@@ -1,7 +1,5 @@
 # Development Guide
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 10.
-
 You are welcome to contribute to this integration. If you are missing support
 for a device, or have a nice card that you like to share, please do.
 

@@ -76,6 +76,41 @@ The main setup pipeline is orchestrated by the setup framework in
   - Validate entities + cleanup orphaned devices
   - Create and start feature instances (automation lifecycle)
 
+### Configuration update flow
+
+When options change, the integration reloads and:
+
+- updates runtime state derived from config entry options
+- refreshes frontend configuration
+- re-evaluates device/feature selections and entity requirements
+
+This allows a UI-driven workflow without relying on YAML automations.
+
+### YAML support (secondary method)
+
+YAML is not the primary configuration method.
+
+If present, YAML is only used as a secondary bootstrap mechanism to create an
+initial config entry. After that, the config entry (and its options) become
+authoritative.
+
+### Asset deployment strategy
+
+Frontend (Lovelace) assets are deployed to a versioned path under:
+
+`/config/www/ramses_extras/v{version}/...`
+
+This avoids stale browser caches and allows safe cleanup of old versions.
+
+### Device discovery strategy
+
+Device discovery is coordinated with ramses_cc:
+
+- Prefer direct broker/device access where possible.
+- Fall back to entity-registry based extraction when needed.
+- Emit/handle discovery signals so platform setup happens only when devices are
+  ready for entity creation.
+
 ## ramses_cc integration architecture
 
 Ramses Extras depends on ramses_cc being available and ready.
@@ -83,6 +118,14 @@ Ramses Extras depends on ramses_cc being available and ready.
 - It will wait/retry if ramses_cc has not finished loading.
 - Device discovery prefers direct broker access and falls back to registry-based
   extraction.
+
+### ramses_cc readiness and dependency management
+
+Startup is dependency-aware:
+
+- Ramses Extras expects ramses_cc to be loaded before doing full discovery.
+- When ramses_cc is not ready yet, setup is delayed and retried.
+- This prevents half-initialized features and missing device contexts.
 
 ### Device binding requirement (FAN-related features)
 

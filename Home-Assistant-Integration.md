@@ -1,7 +1,5 @@
 # Home Assistant Integration
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 8.
-
 ## Platform integration architecture
 
 Ramses Extras uses a **thin wrapper** approach in the root platform files.
