@@ -51,5 +51,5 @@ This may need a restart and a browser reload. Reload the browser with cleared ca
 
 Back to: [Home](Home)
 
-Prev: [Sensor Control](Sensor-Control)
+Prev: [Overview](Overview)
 Next: [Getting Started (Developers)](Getting-Started-Devs)
