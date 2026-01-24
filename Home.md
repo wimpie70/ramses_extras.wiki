@@ -1,4 +1,4 @@
-# Ramses Extras Wiki
+# Ramses Extras Wiki<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />
   - [Overview](Overview)
   - [Feature Catalog](Feature-Catalog)
 
