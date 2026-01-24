@@ -161,4 +161,4 @@ This makes it clear that Sensor Control is the **single source of truth** for wh
 
 Back to: [Home](Home)
 Prev: [Feature Catalog](Feature-Catalog)
-Next: [Getting Started (Users)](Getting-Started-Users)
+Next: [System Architecture](System-Architecture)

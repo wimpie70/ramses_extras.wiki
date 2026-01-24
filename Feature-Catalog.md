@@ -131,5 +131,5 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 For now, this page does not include screenshots.
 
 Back to: [Home](Home)
-Prev: [Overview](Overview)
-Next: [Getting Started (Users)](Getting-Started-Users)
+Prev: [Getting Started (Developers)](Getting-Started-Devs)
+Next: [Sensor Control](Sensor-Control)

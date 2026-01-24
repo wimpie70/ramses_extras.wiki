@@ -48,4 +48,4 @@ The overall goal is to keep functionality modular:
 Back to: [Home](Home)
 
 Prev: [Home](Home)
-Next: [Feature Catalog](Feature-Catalog)
+Next: [Getting Started (Users)](Getting-Started-Users)

@@ -40,4 +40,4 @@ See: [Feature System](Feature-System)
 Back to: [Home](Home)
 
 Prev: [Getting Started (Users)](Getting-Started-Users)
-Next: [System Architecture](System-Architecture)
+Next: [Feature Catalog](Feature-Catalog)
