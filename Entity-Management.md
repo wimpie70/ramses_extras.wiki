@@ -53,6 +53,6 @@ Entity creation uses:
 - Entity validation
 - Entity registration
 
-Back to: [Home](Home.md)
-Prev: [Device Feature Management](Device-Feature-Management.md)
-Next: [Home Assistant Integration](Home-Assistant-Integration.md)
+Back to: [Home](Home)
+Prev: [Device Feature Management](Device-Feature-Management)
+Next: [Home Assistant Integration](Home-Assistant-Integration)

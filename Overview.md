@@ -41,11 +41,11 @@ The overall goal is to keep functionality modular:
 
 ## Next
 
-- Users: [Getting Started (Users)](Getting-Started-Users.md)
-- Developers: [Getting Started (Developers)](Getting-Started-Devs.md)
-- Architecture: [System Architecture](System-Architecture.md)
+- Users: [Getting Started (Users)](Getting-Started-Users)
+- Developers: [Getting Started (Developers)](Getting-Started-Devs)
+- Architecture: [System Architecture](System-Architecture)
 
-Back to: [Home](Home.md)
+Back to: [Home](Home)
 
-Prev: [Home](Home.md)
-Next: [Getting Started (Users)](Getting-Started-Users.md)
+Prev: [Home](Home)
+Next: [Getting Started (Users)](Getting-Started-Users)

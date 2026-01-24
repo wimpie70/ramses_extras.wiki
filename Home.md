@@ -1,35 +1,30 @@
 # Ramses Extras Wiki
 
-This wiki is the **in-repo** documentation for the `ramses_extras` Home Assistant integration.
-
-- Source of truth: `ramses_extras/docs/wiki/`
-- Intended destination: `ramses_extras.wiki` (GitHub Wiki)
-
 ## Where to start
 - Users:
-  - [Getting Started (Users)](Getting-Started-Users.md)
+  - [Getting Started (Users)](Getting-Started-Users)
 - Developers:
-  - [Getting Started (Developers)](Getting-Started-Devs.md)
+  - [Getting Started (Developers)](Getting-Started-Devs)
 - High-level orientation:
-  - [Overview](Overview.md)
+  - [Overview](Overview)
 
 ## Pages
-- [Overview](Overview.md)
-- [Feature Catalog](Feature-Catalog.md)
-- [Getting Started (Users)](Getting-Started-Users.md)
-- [Getting Started (Developers)](Getting-Started-Devs.md)
+- [Overview](Overview)
+- [Feature Catalog](Feature-Catalog)
+- [Getting Started (Users)](Getting-Started-Users)
+- [Getting Started (Developers)](Getting-Started-Devs)
 
 ## Architecture
-- [System Architecture](System-Architecture.md)
-- [Feature System](Feature-System.md)
-- [Framework Foundation](Framework-Foundation.md)
-- [Device Feature Management](Device-Feature-Management.md)
-- [Entity Management](Entity-Management.md)
-- [Home Assistant Integration](Home-Assistant-Integration.md)
-- [Frontend Architecture](Frontend-Architecture.md)
+- [System Architecture](System-Architecture)
+- [Feature System](Feature-System)
+- [Framework Foundation](Framework-Foundation)
+- [Device Feature Management](Device-Feature-Management)
+- [Entity Management](Entity-Management)
+- [Home Assistant Integration](Home-Assistant-Integration)
+- [Frontend Architecture](Frontend-Architecture)
 
 ## Reference
-- [Development Guide](Development-Guide.md)
-- [Debugging and Troubleshooting](Debugging-and-Troubleshooting.md)
-- [API Reference](API-Reference.md)
-- [Implementation Details](Implementation-Details.md)
+- [Development Guide](Development-Guide)
+- [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
+- [API Reference](API-Reference)
+- [Implementation Details](Implementation-Details)

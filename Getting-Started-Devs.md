@@ -15,7 +15,7 @@ High-level layers:
 - Framework (shared base classes/helpers)
 - `ramses_cc` (device communication)
 
-See: [System Architecture](System-Architecture.md)
+See: [System Architecture](System-Architecture)
 
 ## Quick start (developer workflow)
 
@@ -34,14 +34,14 @@ See: [System Architecture](System-Architecture.md)
 
 See also:
 
-- [Feature System](Feature-System.md)
-- [Framework Foundation](Framework-Foundation.md)
+- [Feature System](Feature-System)
+- [Framework Foundation](Framework-Foundation)
 
 ## Adding a new feature
 
-See: [Feature System](Feature-System.md)
+See: [Feature System](Feature-System)
 
-Back to: [Home](Home.md)
+Back to: [Home](Home)
 
-Prev: [Getting Started (Users)](Getting-Started-Users.md)
-Next: [System Architecture](System-Architecture.md)
+Prev: [Getting Started (Users)](Getting-Started-Users)
+Next: [System Architecture](System-Architecture)

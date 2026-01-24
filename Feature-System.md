@@ -71,6 +71,6 @@ Absolute humidity is handled as a hybrid:
 - Feature components
 - Adding new features
 
-Back to: [Home](Home.md)
-Prev: [System Architecture](System-Architecture.md)
-Next: [Framework Foundation](Framework-Foundation.md)
+Back to: [Home](Home)
+Prev: [System Architecture](System-Architecture)
+Next: [Framework Foundation](Framework-Foundation)

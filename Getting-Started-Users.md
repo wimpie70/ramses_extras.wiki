@@ -41,10 +41,10 @@ Some features provide custom Lovelace cards (JavaScript). Once the integration i
 
 ## Next
 
-- Architecture overview: [Overview](Overview.md)
-- Deeper: [Feature System](Feature-System.md)
+- Architecture overview: [Overview](Overview)
+- Deeper: [Feature System](Feature-System)
 
-Back to: [Home](Home.md)
+Back to: [Home](Home)
 
-Prev: [Overview](Overview.md)
-Next: [Getting Started (Developers)](Getting-Started-Devs.md)
+Prev: [Overview](Overview)
+Next: [Getting Started (Developers)](Getting-Started-Devs)

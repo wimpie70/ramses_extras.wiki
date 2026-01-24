@@ -53,6 +53,6 @@ High-level flow:
 - Configuration flow integration
 - Service integration
 
-Back to: [Home](Home.md)
-Prev: [Entity Management](Entity-Management.md)
-Next: [Frontend Architecture](Frontend-Architecture.md)
+Back to: [Home](Home)
+Prev: [Entity Management](Entity-Management)
+Next: [Frontend Architecture](Frontend-Architecture)

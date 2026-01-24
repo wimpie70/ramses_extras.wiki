@@ -132,6 +132,6 @@ Results are cached per card instance to avoid repeated WebSocket calls.
 - Template systems
 - Entity resolution in cards
 
-Back to: [Home](Home.md)
-Prev: [Home Assistant Integration](Home-Assistant-Integration.md)
-Next: [Development Guide](Development-Guide.md)
+Back to: [Home](Home)
+Prev: [Home Assistant Integration](Home-Assistant-Integration)
+Next: [Development Guide](Development-Guide)

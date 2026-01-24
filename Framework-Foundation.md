@@ -74,6 +74,6 @@ The architecture doc contains examples for:
 - Framework services
 - Usage examples
 
-Back to: [Home](Home.md)
-Prev: [Feature System](Feature-System.md)
-Next: [Device Feature Management](Device-Feature-Management.md)
+Back to: [Home](Home)
+Prev: [Feature System](Feature-System)
+Next: [Device Feature Management](Device-Feature-Management)

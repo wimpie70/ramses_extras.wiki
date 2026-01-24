@@ -91,7 +91,7 @@ Ramses Extras depends on ramses_cc being available and ready.
 For FAN-related features you typically need the Ramses RF **bound REM** mapping.
 See:
 
-- [Getting Started (Users)](Getting-Started-Users.md)
+- [Getting Started (Users)](Getting-Started-Users)
 
 ## Contents
 
@@ -101,6 +101,6 @@ See:
 - Integration flow
 - `ramses_cc` integration architecture
 
-Back to: [Home](Home.md)
-Prev: [Getting Started (Developers)](Getting-Started-Devs.md)
-Next: [Feature System](Feature-System.md)
+Back to: [Home](Home)
+Prev: [Getting Started (Developers)](Getting-Started-Devs)
+Next: [Feature System](Feature-System)

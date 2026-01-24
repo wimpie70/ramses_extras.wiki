@@ -148,6 +148,6 @@ The options flow exposes settings that affect backend + frontend debugging:
 - Working debug tool examples
 - Debug configuration
 
-Back to: [Home](Home.md)
-Prev: [Development Guide](Development-Guide.md)
-Next: [API Reference](API-Reference.md)
+Back to: [Home](Home)
+Prev: [Development Guide](Development-Guide)
+Next: [API Reference](API-Reference)

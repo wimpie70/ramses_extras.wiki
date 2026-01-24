@@ -70,6 +70,6 @@ The matrix state is stored in the Home Assistant config entry under the
 - Per-device feature enablement
 - Matrix state management
 
-Back to: [Home](Home.md)
-Prev: [Framework Foundation](Framework-Foundation.md)
-Next: [Entity Management](Entity-Management.md)
+Back to: [Home](Home)
+Prev: [Framework Foundation](Framework-Foundation)
+Next: [Entity Management](Entity-Management)

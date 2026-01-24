@@ -28,7 +28,7 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Add the card via the Lovelace UI.
 - Prerequisites:
   - FAN-related features typically require a **bound REM** mapping (see
-    [Getting Started (Users)](Getting-Started-Users.md)).
+    [Getting Started (Users)](Getting-Started-Users)).
 
 ## Humidity Control
 
@@ -79,6 +79,6 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 For now, this page does not include screenshots.
 
-Back to: [Home](Home.md)
-Prev: [Overview](Overview.md)
-Next: [System Architecture](System-Architecture.md)
+Back to: [Home](Home)
+Prev: [Overview](Overview)
+Next: [System Architecture](System-Architecture)

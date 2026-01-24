@@ -65,7 +65,7 @@ Typical pattern:
 - Error handling strategies
 - Security considerations
 
-Back to: [Home](Home.md)
-Prev: [API Reference](API-Reference.md)
+Back to: [Home](Home)
+Prev: [API Reference](API-Reference)
 
-Next: [Home](Home.md)
+Next: [Home](Home)

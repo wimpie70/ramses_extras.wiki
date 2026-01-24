@@ -74,6 +74,6 @@ tests/
 - Development workflow
 - Testing structure
 
-Back to: [Home](Home.md)
-Prev: [Frontend Architecture](Frontend-Architecture.md)
-Next: [Debugging and Troubleshooting](Debugging-and-Troubleshooting.md)
+Back to: [Home](Home)
+Prev: [Frontend Architecture](Frontend-Architecture)
+Next: [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
