@@ -1,6 +1,7 @@
 # Ramses Extras
 - [Overview](Overview)
 - [Feature Catalog](Feature-Catalog)
+- [Sensor Control](Sensor-Control)
 
 ## Where to start
 - [Getting Started (Users)](Getting-Started-Users)

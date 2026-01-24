@@ -42,15 +42,70 @@ avoid module resolution edge cases.
 
 ## Development workflow
 
-Recommended workflow is "framework-first":
+### Framework-first development
 
-1. Start with framework components for config, entities, and services.
-2. Use platform entity base classes for HA integration.
-3. Leverage brand customization and service frameworks.
-4. Implement feature-specific logic last.
+When developing new features, follow this framework-first approach:
 
-For a reference implementation, start from the `hello_world` feature (it
-exercises entities, services, automations, and UI).
+1. **Step 1**: Start with framework components for configuration, entities, and services
+2. **Step 2**: Use platform entity base classes for HA integration
+3. **Step 3**: Leverage brand customization and service frameworks
+4. **Step 4**: Implement feature-specific business logic only
+
+### Feature development with framework
+
+Start from the `hello_world` feature as a reference implementation; it exercises every layer (entities, services, automations, UI) so it's the recommended template before pruning what you don't need.
+
+```python
+# Example: New feature using full framework
+def create_my_feature(hass: HomeAssistant, config_entry: ConfigEntry) -> dict[str, Any]:
+    """Create feature using framework patterns."""
+
+    # Configuration management
+    config = MyFeatureConfig(hass, config_entry, "my_feature", MyFeatureConfig.DEFAULT_CONFIG)
+
+    # Simple entity management
+    entity_manager = SimpleEntityManager(hass)
+
+    # Service framework
+    service_manager = MyFeatureServices(hass, config_entry)
+
+    # Platform setup framework
+    platform_setup = PlatformSetup(hass, config_entry)
+
+    return {
+        "config": config,
+        "entity_manager": entity_manager,
+        "service_manager": service_manager,
+        "platform_setup": platform_setup,
+        "platforms": {
+            "sensor": MyFeatureSensor,  # Uses ExtrasSensorEntity
+            "switch": MyFeatureSwitch,  # Uses ExtrasSwitchEntity
+            "number": MyFeatureNumber,  # Uses ExtrasNumberEntity
+        },
+    }
+```
+
+### Framework component integration
+
+- Use `ExtrasConfigManager` for all configuration needs
+- Inherit from platform entity classes (`ExtrasSwitchEntity`, etc.)
+- Register services through `ExtrasServiceManager`
+- Apply brand customizations through `BrandCustomizerManager`
+- Use `SimpleEntityManager` for entity operations
+
+### Testing
+
+- Use framework helpers for consistent testing patterns
+- Test features independently using the framework foundation
+- Follow HA testing standards and patterns
+- Leverage framework validation and error handling
+
+### Documentation
+
+- Document feature API and configuration options
+- Update architecture guide for new patterns or components
+- Provide examples of framework usage
+- Include migration notes for legacy patterns
 
 ## Testing structure
 

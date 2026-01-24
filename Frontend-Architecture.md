@@ -83,15 +83,52 @@ To support HA’s visual editor, each card must provide:
 
 And ensure the editor web component is registered exactly once.
 
+### Shared device helper pattern for editors
+
+Editors should leverage the framework helpers introduced in `card-services.js`:
+
+```javascript
+import {
+  getAvailableDevices,
+  normalizeDeviceDescriptor,
+  filterDevicesBySlugs,
+} from '../../helpers/card-services.js';
+```
+
+- `getAvailableDevices()` calls the `ramses_extras/get_available_devices` WebSocket (which now returns `device_type`, `slugs`, and `slug_label` for each device).
+- `normalizeDeviceDescriptor()` produces consistent `{ id, label, slugs, slugLabel }` objects so dropdowns show `12:345678 (FAN, HUM)` instead of numeric placeholders.
+- `filterDevicesBySlugs()` lets cards restrict the list (e.g., HVAC editors pass `['FAN']`).
+
+All editors (Hello World, HVAC, etc.) should follow this pattern to ensure consistent UX and avoid duplicating slug-formatting logic.
+
 ## Real-time message system
 
-For cards that need real-time device state (e.g. HVAC), the frontend uses a
-message broker approach:
+### JavaScript message listener integration
 
-`31DA message -> RamsesMessageBroker -> handler -> card update`
+The system provides real-time HVAC state updates through ramses_cc 31DA message handling:
 
-Cards typically register listeners in `connectedCallback()` and implement
-message handlers like `handle_31DA()`.
+```javascript
+// Auto-registration in base-card connectedCallback(), with optional feature hook
+const messageHelper = getRamsesMessageBroker();
+messageHelper.addListener(this, "32:153289", ["31DA", "10D0"]);
+
+// Called automatically by helper when messages received
+handle_31DA(messageData) {
+    const hvacData = HvacFanCardHandlers.handle_31DA(this, messageData);
+    this.updateFrom31DA(hvacData);
+}
+```
+
+Non-hvac systems may require different listeners.
+
+### Message processing flow
+
+```
+31DA Message → RamsesMessageBroker → HvacFanCardHandlers.handle_31DA() → Card Update
+     ↓                  ↓                          ↓                         ↓
+Real-time     Route to correct           Extract/format             Immediate UI
+HVAC Data     card                       data                       re-render
+```
 
 ## Translation system
 
@@ -102,25 +139,43 @@ Translations are feature-centric:
 
 ## Template systems
 
-Frontend cards may use a template system under:
+### JavaScript template system (frontend cards)
 
-`custom_components/ramses_extras/features/{feature}/www/{feature}/templates/`
-
-Feature `const.py` is intended to be the "source of truth" for entity mappings
-and template metadata so frontend and backend can stay aligned.
+- **Location**: `features/{feature}/www/{feature}/templates/` directories
+- **Purpose**: Generate HTML dynamically for Home Assistant Lovelace cards. For example, generate all the commands and entities needed from only the device_id chosen when editing the card in the dashboard.
+- **Structure**: Modular template organization with possibility to separate files for header, controls, etc. for larger projects.
+- **Const.py source of truth**: Feature `const.py` defines entity mappings, template metadata, and WebSocket IDs; both frontend templates and backend mapping commands read from these constants so changes only need to be defined once.
 
 ## Entity resolution in cards
 
-Cards treat `hass.states` as the source of truth and derive entity IDs via a
-feature-centric mapping layer.
+Cards treat **Home Assistant state** (`hass.states`) as the source of truth. Entity IDs are derived using a feature-centric mapping layer.
 
-The base card exposes `getRequiredEntities()`, which loads entity mappings via
-WebSocket (`ramses_extras/get_entity_mappings`) using:
+### getRequiredEntities() via WebSocket entity mappings
 
-- `device_id`
-- `feature_id`
+The base card provides an async `getRequiredEntities()` that loads entity IDs via:
 
-Results are cached per card instance to avoid repeated WebSocket calls.
+- **WebSocket**: `ramses_extras/get_entity_mappings`
+- **Inputs**:
+  - `device_id`
+  - `feature_id` (from `getFeatureName()`)
+
+On the backend, entity mappings are derived from each feature's `const.py` using:
+
+- Entity config dicts (e.g. `*_SENSOR_CONFIGS`, `*_SWITCH_CONFIGS`, etc. containing `entity_template`)
+- Or (when a feature is UI-focused) `*_CONST["entity_mappings"]`
+
+The result is cached on the card instance (`_cachedEntities`) to avoid repeated WebSocket calls.
+
+This keeps frontend cards and editors from hardcoding entity IDs, while still allowing advanced cards to override `getRequiredEntities()` when needed.
+
+### On-demand card loading
+
+The architecture ensures that `.js` files for specific cards are **only loaded if they are actually needed** on the current dashboard:
+
+1. **Bootstrap Loader**: `main.js` is the only file registered as a Lovelace resource.
+2. **Tag Detection**: It monitors the DOM for Ramses Extras custom card tags.
+3. **Dynamic Import**: When a tag is detected (e.g., a user navigates to a dashboard containing the HVAC card), the corresponding module is fetched via `import()`.
+4. **Resource Efficiency**: This prevents the browser from fetching megabytes of unused card code on dashboards where they aren't displayed.
 
 Back to: [Home](Home)
 Prev: [Home Assistant Integration](Home-Assistant-Integration)

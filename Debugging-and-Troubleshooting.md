@@ -116,12 +116,14 @@ console.log(result);
 ```
 
 ## Debug configuration
+## Debug configuration
 
 ### Logging configuration
 
-Home Assistant logging is the authoritative way to get backend debug output.
+Enable detailed logging in Home Assistant configuration:
 
 ```yaml
+# configuration.yaml
 logger:
   default: info
   logs:
@@ -130,15 +132,54 @@ logger:
     custom_components.ramses_extras.features: debug
 ```
 
-### Integration options
+### Integration advanced settings
 
-The options flow exposes settings that affect backend + frontend debugging:
+Ramses Extras provides integration-level settings (via the options flow) that affect both backend and frontend debugging:
 
-- `frontend_log_level` controls browser console verbosity
-- `log_level` adjusts runtime integration log level
-- `debug_mode` exists for legacy compatibility and is derived from
-  `frontend_log_level == "debug"`
+- **`debug_mode`**
+  - Stored in the config entry options for legacy compatibility
+  - Derived from `frontend_log_level == "debug"`
+  - Exposed to the frontend as `window.ramsesExtras.debug`
 
+- **`frontend_log_level`**
+  - Stored in the config entry options
+  - Exposed to the frontend as `window.ramsesExtras.frontendLogLevel`
+  - Controls browser console logging for Ramses Extras cards/editors (frontend)
+
+- **`log_level`**
+  - Stored in the config entry options
+  - Applied at runtime to the integration logger `custom_components.ramses_extras`
+
+These settings are pushed to the frontend via the HA event `ramses_extras_options_updated`.
+
+### Relationship to Home Assistant "Debug Logging"
+
+Home Assistant has a built-in logging system (configured via the `logger:` section in YAML, or via enabling debug logging for specific integrations). That mechanism controls **backend Python logging** and is the authoritative way to get full server-side debug output.
+
+Ramses Extras also has integration options that are related but distinct:
+
+- **`debug_mode` (Ramses Extras option)**
+  - Legacy boolean for frontend verbosity and is exposed as `window.ramsesExtras.debug`.
+  - Derived from `frontend_log_level`.
+  - Does *not* automatically change Home Assistant logger configuration.
+
+- **`frontend_log_level` (Ramses Extras option)**
+  - Controls **frontend verbosity** (e.g. `RamsesBaseCard` console logging) and is exposed as `window.ramsesExtras.frontendLogLevel`.
+
+- **`log_level` (Ramses Extras option)**
+  - Adjusts the runtime log level for `custom_components.ramses_extras`.
+  - This is a convenience for the integration but is still separate from HA's global `logger:` config.
+
+In practice:
+- Use HA `logger:` / integration debug logging when you need **backend diagnostics**.
+- Use `frontend_log_level` when you need **frontend diagnostics** (cards/editors).
+
+### Debug tools summary
+
+1. **SimpleEntityManager Debug**: Use `validate_entities_on_startup()` to check entity consistency
+2. **WebSocket Testing**: Use `callWebSocket()` function to test WebSocket commands
+3. **Message Listener Debug**: Use `RamsesMessageBroker.instance.getListenerInfo()` for message routing
+4. **Device Enumeration Debug**: Check logs for device enumeration and handler execution
 Back to: [Home](Home)
 Prev: [Development Guide](Development-Guide)
 Next: [API Reference](API-Reference)

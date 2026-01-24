@@ -1,0 +1,164 @@
+# Sensor Control
+
+Sensor Control is a framework-level feature that provides a centralized way to configure which Home Assistant entities provide sensor data (temperature, humidity, CO₂, absolute humidity) for each device.
+
+## Purpose and Scope
+
+Sensor Control is intentionally limited to **choosing** which existing entities provide sensor inputs. It does not create new entities and it does not contain device-specific automation logic.
+
+The feature acts as a **single source of truth** for sensor wiring across all other features, sitting between raw devices on one side and features/cards on the other.
+
+## Resolver Precedence and Boundaries
+
+The `SensorControlResolver` applies a deterministic precedence order, per device and per metric:
+
+1. **Compute an internal baseline** entity ID from `INTERNAL_SENSOR_MAPPINGS` (expanded from `{device_id}` templates).
+
+2. **Apply the per-metric override** from the `sensor_control` options tree:
+   - `kind = "internal"` uses the internal baseline.
+   - `kind in {"external", "external_entity"}` uses the configured `entity_id` only if the entity exists in HA.
+   - `kind = "none"` disables the metric.
+
+3. **Invalid kinds or missing external entities fail closed**: the metric is treated as unavailable (`entity_id = None`) and marked invalid in the source metadata.
+
+### Absolute Humidity Handling
+
+Absolute humidity is handled differently from other metrics:
+
+- `indoor_abs_humidity` and `outdoor_abs_humidity` are driven by the `abs_humidity_inputs` option tree (temperature + humidity inputs, or a direct absolute humidity entity).
+- The resolver reports those metrics as `kind = "derived"` when `abs_humidity_inputs` is configured for that metric, otherwise as `kind = "internal"`.
+
+## Integration with Humidity Control
+
+Humidity Control uses `SensorControlResolver` to obtain indoor/outdoor temperature and humidity for each FAN device. The automation logic never hardcodes entity IDs:
+
+- Internal default sensors are taken from `INTERNAL_SENSOR_MAPPINGS`.
+- If the user configures an external entity for a metric, that entity is used instead — as long as it exists in HA.
+- If an external entity is missing or invalid, the metric **fails closed** and is treated as disabled for that device.
+
+This keeps Humidity Control logic simple and decoupled from how sensors are wired in a given installation.
+
+### Absolute Humidity as a Hybrid
+
+Absolute humidity is handled as a **hybrid** between Sensor Control and the default feature:
+
+1. **Sensor Control stores** (per device and per side - indoor/outdoor) which inputs should be used to compute absolute humidity in the `abs_humidity_inputs` option tree:
+   - `temperature.kind` can be:
+     - `internal` – use the internal temperature metric from `INTERNAL_SENSOR_MAPPINGS`.
+     - `external_temp` – use a specific external temperature entity.
+     - `external_abs` – use a direct external absolute humidity entity.
+   - `humidity.kind` can be:
+     - `internal` – use the internal humidity metric from `INTERNAL_SENSOR_MAPPINGS`.
+     - `external` – use a specific external humidity entity.
+     - `none` – humidity input is disabled.
+
+2. **The default feature's absolute humidity sensors**:
+   - `sensor.indoor_absolute_humidity_{device_id}`
+   - `sensor.outdoor_absolute_humidity_{device_id}`
+   
+   are now **resolver-aware**. When they update, they:
+   - Use `SensorControlResolver` to read `abs_humidity_inputs` and resolve the correct temperature/humidity or direct absolute humidity entity.
+   - Compute absolute humidity via the shared `calculate_absolute_humidity()` helper when using temp+RH.
+   - Fall back to the original ramses_cc-based temp/RH entities when no `abs_humidity_inputs` are configured for that side.
+
+3. This makes those default absolute humidity sensors the **single source of truth** for:
+   - Humidity Control's automation decisions.
+   - The HVAC Fan Card's status display and graphs.
+
+Sensor Control itself does **not** generate absolute humidity entities; it only controls what goes into these default sensors.
+
+## Integration with HVAC Fan Card
+
+The HVAC Fan Card also uses the same resolver via the `ramses_extras/get_entity_mappings` WebSocket command. For each configured device it receives:
+
+- Effective entity IDs for the metrics it needs to render
+- Source metadata so the card can show whether a value is internal, external, derived or disabled
+
+The card then:
+
+- Renders the correct entities regardless of how they are wired.
+- Uses **color-coded indicators** to show when a metric comes from an external sensor, a derived sensor, or is disabled.
+
+For absolute humidity specifically:
+
+- The resolver exposes `indoor_abs_humidity` and `outdoor_abs_humidity` in `sources` as:
+  - `kind = "derived"` when `abs_humidity_inputs` are configured for that metric.
+  - `kind = "internal"` when no configuration exists (the default behaviour).
+- The HVAC Fan Card's **Sensor Sources** panel includes `indoor_abs_humidity` and `outdoor_abs_humidity` alongside temperature, humidity and CO₂, showing them as *derived* when Sensor Control actively drives the inputs.
+
+## CO₂ Support
+
+CO₂ support is currently focused on using a dedicated CO₂ device as an external input for a FAN:
+
+- The CO₂ device type has a **preview-only** configuration step — it does not expose real mappings yet.
+- Real CO₂ mappings are configured under the **CO₂** group on the FAN device in the Sensor Control config flow.
+- The resolver treats CO₂ like any other metric: it starts from internal templates (if present) and then applies the per-device overrides.
+
+This architecture leaves room to later extend CO₂ behaviour without changing how other features consume the data.
+
+## Practical Scenarios
+
+Sensor Control is particularly valuable when you have **heterogeneous FAN hardware** or when built-in sensors are not representative for the rooms you want to ventilate or heat.
+
+### Scenario 1 – Mixed Hardware
+
+- FAN A has a full set of internal sensors (indoor/outdoor temperature and humidity).
+- FAN B is missing some sensors.
+- Using Sensor Control, both FANs can still participate in the same automations and UI:
+  - FAN A uses internal sensors.
+  - FAN B points specific metrics to external HA sensors located in better positions or on other devices.
+
+### Scenario 2 – Non-Representative Internal Sensors
+
+- A FAN is installed in a technical room or attic, while the rooms of interest are bedrooms or living areas.
+- Internal temperature/humidity sensors do not reflect the target rooms.
+- With Sensor Control, you can map those metrics to external room sensors, while still using the same Humidity Control logic and HVAC Fan Card.
+
+In all cases, the resolver hides the complexity and exposes a uniform "effective sensors" view to consuming features.
+
+## Configuration Walkthrough
+
+1. Enable the **Sensor Control** feature in the Ramses Extras config flow.
+2. Open the Sensor Control configuration:
+   - Select the FAN device you want to configure.
+   - Choose a metric group (indoor, outdoor, CO₂, absolute humidity).
+3. For each metric in the group, choose:
+   - **Internal** to use the default internal mapping.
+   - **External** and select an HA sensor entity.
+   - For **absolute humidity** groups:
+     - Choose between *internal/default*, *external temperature + humidity*, or a *direct external absolute humidity* sensor.
+     - If you select a direct external absolute humidity sensor, Sensor Control treats the default absolute humidity sensor as a pass-through for that external entity (no internal calculation).
+   - **None** to explicitly disable that metric.
+4. Repeat for other groups and devices as needed.
+5. Confirm changes in the main Ramses Extras confirmation step.
+
+The Sensor Control configuration flow also provides two read-only summaries to make complex setups easier to reason about:
+
+- A **global overview** step in the main Ramses Extras options flow that shows only non-internal mappings per device, including absolute humidity inputs.
+- A **per-device summary** in the Sensor Control group menu that lists the current non-internal mappings for the selected device before you pick a group to edit.
+
+Once saved, the new mappings are immediately visible to both Humidity Control and the HVAC Fan Card.
+
+## Data Flow Overview
+
+At a high level, the data flow with Sensor Control enabled looks like this:
+
+```
+Device sensors (internal + external HA entities)
+           │
+           ▼
+  INTERNAL_SENSOR_MAPPINGS + user overrides
+           │
+           ▼
+  SensorControlResolver (per device, per metric)
+           │
+           ├──► Humidity Control automation (uses effective metrics)
+           │
+           └──► HVAC Fan Card (via get_entity_mappings WebSocket)
+```
+
+This makes it clear that Sensor Control is the **single source of truth** for which entities are used as sensor inputs across features.
+
+Back to: [Home](Home)
+Prev: [Feature Catalog](Feature-Catalog)
+Next: [Getting Started (Users)](Getting-Started-Users)

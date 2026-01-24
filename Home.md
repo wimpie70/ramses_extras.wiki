@@ -1,6 +1,7 @@
 # <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />Ramses Extras Wiki
   - [Overview](Overview)
   - [Feature Catalog](Feature-Catalog)
+  - [Sensor Control](Sensor-Control)
 
 ## Where to start
   - [Getting Started (Users)](Getting-Started-Users)

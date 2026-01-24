@@ -49,38 +49,80 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 ## Sensor Control
 
 - Purpose:
-  - Mapping of sensors. Change what entities are being used instead of the standard entities.
-  - (temperature/humidity/CO₂/absolute humidity).
+  - Centralized configuration for which entities provide sensor data (temperature/humidity/CO₂/absolute humidity) for each device.
+  - Acts as single source of truth for sensor wiring across all features.
 - Provides:
-  - Resolver/mapping logic used by other features.
+  - Resolver/mapping logic with deterministic precedence.
+  - Support for internal, external, and derived sensor sources.
+  - Fail-closed behavior for invalid/missing entities.
+  - Integration with Humidity Control and HVAC Fan Card.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.
-  - Select sensors to map and choose what entities to use instead.
+  - Configure per-device, per-metric mappings (indoor, outdoor, CO₂, absolute humidity groups).
+- Details:
+  - See [Sensor Control](Sensor-Control) for comprehensive documentation including practical scenarios, data flow, and configuration walkthrough.
 
 ## Ramses Debugger
 
 <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" width="128" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" width="128" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" width="128" />
 
 - Purpose:
-  - Advanced debugging tools for protocol analysis and troubleshooting.
+  - Advanced debugging tools for Ramses RF protocol analysis and troubleshooting.
+- Architecture:
+  - Event-driven backend with TrafficCollector for real-time monitoring.
+  - Log parsing providers with regex support.
+  - Unified message API aggregating multiple data sources.
 - Provides:
-  - Lovelace cards (UI-only feature):
-    - traffic analyser
-    - log explorer
-    - packet log explorer
+  - **Traffic Analyzer**: Real-time monitoring of ramses_cc_message events with device pair filtering, verb/code filtering, and cross-referencing to log entries. Uses bounded ring buffers for performance.
+  - **Log Explorer**: Advanced search and context extraction from Home Assistant logs with traceback highlighting and configurable context windows.
+  - **Packet Log Explorer**: Deep packet-level analysis with parsed payload display and message normalization.
+  - **Unified Messages API**: Single WebSocket endpoint (`messages/get_messages`) that aggregates data from traffic buffer, packet logs, and HA logs with deduplication.
+- WebSocket Commands:
+  - `traffic/get_stats`, `traffic/reset_stats` - Real-time traffic aggregation
+  - `log/list_files`, `log/get_tail`, `log/search` - Log file exploration
+  - `messages/get_messages` - Unified message retrieval from multiple sources
+- Key Capabilities:
+  - Real-time traffic monitoring with bounded ring buffers
+  - Advanced log search with regex support and size limits
+  - Cross-filtering between traffic events and log entries
+  - Message normalization and deduplication
+  - Theme-adaptive UI with color-coded device identification and syntax highlighting
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
-  - Configure it's options
-  - Create a dedicated Lovelace dashboard page
+  - Configure its options (log file paths, buffer sizes, etc.).
+  - Create a dedicated Lovelace dashboard page.
   - Add and configure the debugger cards.
+- Note:
+  - Works best with a dedicated dashboard page.
+  - No direct entities (debugging-focused feature with UI cards only).
 
 ## Hello World (developer example)
 
 - Purpose:
-  - Example and Template feature for developers.
+  - Template feature demonstrating complete Ramses Extras architecture.
+  - Reference implementation for keeping features small and readable.
 - Provides:
-  - An example feature showing the typical structure (entities/services/automations/UI).
+  - Complete example showing all standard feature components:
+    - Automation logic (Python-based)
+    - Configuration management
+    - Entities (sensor, switch, number, binary_sensor)
+    - Services
+    - Platform implementations
+    - Lovelace card with editor
+    - WebSocket commands
+- Best Practices Demonstrated:
+  - **Single source of truth**: Define entity templates and metadata in `features/<feature_id>/const.py` via `FEATURE_DEFINITION`.
+  - **Prefer framework helpers**:
+    - Use `framework.helpers.platform.PlatformSetup` to avoid duplicating device iteration and entity creation patterns.
+    - Use `framework.helpers.device.core.find_ramses_device()` / `get_device_type()` for device type filtering.
+    - Use `framework.helpers.entity.core.EntityHelpers` to generate entity IDs from templates.
+  - **Keep entities thin**: Feature entities should mostly add feature-specific attributes/behavior; common state handling should live in framework base classes.
+  - **Avoid parallel config structures**: Do not introduce new ad-hoc `*_CONFIGS` / `*_CARD_CONFIG` registries outside `FEATURE_DEFINITION`.
+- Usage:
+  - Copy the `hello_world` folder to create new features.
+  - Refactor files to match your feature name.
+  - Prune what you don't need (the template exercises every layer).
 - Configuration:
   - Enable it in the options flow when you want to use it for development.
 
