@@ -1,10 +1,22 @@
 # Getting Started (Developers)
 
-## Goals of this page
+Ramses Extras is build 'on top' of [Ramses RF](https://github.com/ramses-rf/ramses_cc) and makes use of it's assets. Therefore Ramses RF should be installed beforehand.
 
-- Explain the feature-centric architecture.
-- Help you locate the correct place to implement changes.
-- Provide the high-level development workflow.
+Ramses Extras is build with a `feature-centric` architecture. Each feature has it's own folder with all the files and logic separated from the rest of the integration. Also frontend files are stored within this folder and will be deployed to the HA config/www folder.
+The framework itself provides basic helpers and classes that will help speed up new development.
+
+The `hello world` feature can be used as a template/example for future features. 
+
+Features can implement components as needed:
+   - automation
+   - services
+   - entities + HA platforms (sensor/switch/number/binary_sensor)
+   - cards (frontend)
+   - WebSocket commands (for cards and integrations)
+   - feature-specific config flow step (optional)
+
+A lot of these components or assets needed for a feature are defined in their local const.py files.
+
 
 ## Understand the structure
 
@@ -15,32 +27,16 @@ High-level layers:
 - Framework (shared base classes/helpers)
 - `ramses_cc` (device communication)
 
-See: [System Architecture](System-Architecture)
-
-## Quick start (developer workflow)
-
-1. Understand the structure:
-   - Features → Framework → HA platforms
-2. Enable features:
-   - Features are loaded dynamically; enable the ones you need in the integration options.
-3. Implement components as needed:
-   - automation
-   - services
-   - entities + HA platforms (sensor/switch/number/binary_sensor)
-   - cards (frontend)
-   - WebSocket commands (for cards and integrations)
-   - feature-specific config flow step (optional)
-4. Run tests locally.
-
 See also:
 
-- [Feature System](Feature-System)
+- [System Architecture](System-Architecture)
 - [Framework Foundation](Framework-Foundation)
 
 ## Adding a new feature
 
 See: [Feature System](Feature-System)
 
+---
 Back to: [Home](Home)
 
 Prev: [Getting Started (Users)](Getting-Started-Users)

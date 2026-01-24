@@ -1,7 +1,5 @@
 # Feature System
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 4.
-
 ## How features work
 
 Each feature is a **self-contained module** that provides specific functionality.
@@ -35,7 +33,7 @@ The `hello_world` feature is intended as a template for new development.
 - Purpose: central place to decide which entities provide sensor inputs per device.
 - Scope: indoor/outdoor temperature, humidity, CO₂, and derived absolute humidity.
 
-#### Resolver boundaries and precedence (high level)
+#### Resolver boundaries and precedence
 
 Sensor Control is intentionally limited to selecting which existing entities provide
 sensor inputs. It does not create new entities and it does not contain device-specific

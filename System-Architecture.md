@@ -1,7 +1,5 @@
 # System Architecture
 
-This page is derived from `docs/RAMSES_EXTRAS_ARCHITECTURE.md` section 3.
-
 ## High-level architecture
 
 ```

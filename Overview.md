@@ -26,9 +26,9 @@ The overall goal is to keep functionality modular:
 - Cards: JavaScript-based UI components for Lovelace.
 - Config flow: Home Assistant configuration mechanism.
 
-## Current features (high level)
+## Current features
 
-- Default feature
+- Default feature (always enabled)
   - Shared/common entities and WebSocket endpoints used by other features.
 - HVAC Fan Card
   - Advanced Lovelace card for FAN monitoring/control.

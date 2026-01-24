@@ -22,13 +22,17 @@ Example:
 
 ## Enable Ramses Extras (UI)
 
+After Installing Ramses Extras (HACS or manual) it still needs to be added to HA.
+
 1. Go to:
    - **Settings → Devices & Services**
 2. Click:
    - **Add Integration**
 3. Search for:
    - **Ramses Extras**
-4. Select which features to enable.
+4. When the configuration menu pops-up, select which features to enable.
+This menu can be entered later from the gear icon.
+Some features will have their own setup menu's.
 
 ## Verify it is working
 
@@ -38,6 +42,7 @@ Example:
 ## Lovelace cards
 
 Some features provide custom Lovelace cards (JavaScript). Once the integration is set up and cards are deployed/registered, you can add cards through the Lovelace UI.
+This may need a restart and a browser reload. Reload the browser with cleared cache (Ctrl-Shft-R or Command (⌘)-Shft-R (MAC))
 
 ## Next
 

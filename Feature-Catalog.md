@@ -1,6 +1,6 @@
 # Feature Catalog
 
-This page provides a high-level catalog of Ramses Extras features, what they provide,
+This page provides a catalog of Ramses Extras features, what they provide,
 and how they are typically configured.
 
 Note: configuration is generally done via the Home Assistant UI (options flow).
@@ -18,14 +18,15 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 ## HVAC Fan Card
 
 - Purpose:
-  - A Lovelace UI for monitoring and controlling FAN devices.
+  - A .js card for monitoring and controlling FAN devices.
 - Provides:
-  - Lovelace card + editor.
-  - Uses WebSocket entity mappings to avoid hardcoding entity IDs.
+  - Overview of sensors, direct updates.
+  - Editing of configuration parameters and related entities.
+  - Integration with Humidity Control and Sensor Control (you can map a co2 device to be displayed).
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
-  - Select the FAN devices you want to enable it for.
-  - Add the card via the Lovelace UI.
+  - Add the card in a dashboard.
+  - When creating the card, select a FAN device.
 - Prerequisites:
   - FAN-related features typically require a **bound REM** mapping (see
     [Getting Started (Users)](Getting-Started-Users)).
@@ -37,6 +38,7 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 - Provides:
   - Entities (sensors/switches/etc. depending on device + configuration).
   - Python-based automation (no YAML automations).
+  - Controlled by the HVAC Fan Card or directly by the entities .
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.
@@ -44,13 +46,14 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 ## Sensor Control
 
 - Purpose:
-  - Central place to resolve which entities provide sensor inputs per device
-    (temperature/humidity/CO₂/absolute humidity).
+  - Mapping of sensors. Change what entities are being used instead of the standard entities.
+  - (temperature/humidity/CO₂/absolute humidity).
 - Provides:
-  - Resolver logic used by other features.
+  - Resolver/mapping logic used by other features.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.
+  - Select sensors to map and choose what entities to use instead.
 
 ## Ramses Debugger
 
@@ -61,15 +64,16 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
     - traffic analyser
     - log explorer
     - packet log explorer
-  - WebSocket endpoints used by those cards.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
-  - Create a dedicated Lovelace dashboard page and add the debugger cards.
+  - Configure it's options
+  - Create a dedicated Lovelace dashboard page
+  - Add and configure the debugger cards.
 
 ## Hello World (developer example)
 
 - Purpose:
-  - Reference implementation for developers.
+  - Example and Template feature for developers.
 - Provides:
   - An example feature showing the typical structure (entities/services/automations/UI).
 - Configuration:

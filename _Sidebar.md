@@ -1,13 +1,8 @@
 # Ramses Extras
-
-## Where to start
-- [Getting Started (Users)](Getting-Started-Users)
-- [Getting Started (Developers)](Getting-Started-Devs)
-- [Overview](Overview)
-
-## Pages
 - [Overview](Overview)
 - [Feature Catalog](Feature-Catalog)
+
+## Where to start
 - [Getting Started (Users)](Getting-Started-Users)
 - [Getting Started (Developers)](Getting-Started-Devs)
 
