@@ -1,13 +1,11 @@
 # Ramses Extras
 - [Overview](Overview)
 - [Feature Catalog](Feature-Catalog)
-- [Sensor Control](Sensor-Control)
-
-## Where to start
 - [Getting Started (Users)](Getting-Started-Users)
 - [Getting Started (Developers)](Getting-Started-Devs)
 
 ## Architecture
+- [Sensor Control](Sensor-Control)
 - [System Architecture](System-Architecture)
 - [Feature System](Feature-System)
 - [Framework Foundation](Framework-Foundation)
@@ -17,6 +15,7 @@
 - [Frontend Architecture](Frontend-Architecture)
 
 ## Reference
+- [Directory Structure](Directory-Structure)
 - [Development Guide](Development-Guide)
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 - [API Reference](API-Reference)

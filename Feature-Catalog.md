@@ -17,8 +17,8 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 ## HVAC Fan Card
 
-<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" width="128" />
-<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_2.png" width="128" />
+<a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" width="128" /></a>
+<a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_2.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_2.png" width="128" /></a>
 
 - Purpose:
   - A .js card for monitoring and controlling FAN devices.
@@ -65,7 +65,7 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 
 ## Ramses Debugger
 
-<img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" width="128" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" width="128" /> <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" width="128" />
+<a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" width="128" /></a> <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" width="128" /></a> <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" width="128" /></a>
 
 - Purpose:
   - Advanced debugging tools for Ramses RF protocol analysis and troubleshooting.
