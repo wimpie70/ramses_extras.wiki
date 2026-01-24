@@ -44,13 +44,6 @@ Entity creation uses:
 - `unique_id` derived from the `entity_id`
 - platform `ramses_extras`
 
-## Contents
-
-- SimpleEntityManager
-- Entity creation logic
-- Entity validation
-- Entity registration
-
 Back to: [Home](Home)
 Prev: [Device Feature Management](Device-Feature-Management)
 Next: [Home Assistant Integration](Home-Assistant-Integration)

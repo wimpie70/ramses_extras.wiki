@@ -57,12 +57,6 @@ Typical pattern:
 - rate limiting where appropriate
 - sanitize errors to avoid leaking internal details
 
-## Contents
-
-- Core algorithms and patterns
-- Error handling strategies
-- Security considerations
-
 Back to: [Home](Home)
 Prev: [API Reference](API-Reference)
 

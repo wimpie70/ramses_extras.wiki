@@ -139,13 +139,6 @@ The options flow exposes settings that affect backend + frontend debugging:
 - `debug_mode` exists for legacy compatibility and is derived from
   `frontend_log_level == "debug"`
 
-## Contents
-
-- Common issues and solutions
-- Debug tools
-- Working debug tool examples
-- Debug configuration
-
 Back to: [Home](Home)
 Prev: [Development Guide](Development-Guide)
 Next: [API Reference](API-Reference)

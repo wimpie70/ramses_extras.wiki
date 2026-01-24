@@ -61,13 +61,6 @@ Device handlers are used during discovery / creation and may emit events like:
 Event payloads typically include `device_id`, `device_type`, and the list of
 `entity_ids` associated with that device.
 
-## Contents
-
-- DeviceFeatureMatrix API
-- SimpleEntityManager API
-- WebSocket commands API
-- Device handler API
-
 Back to: [Home](Home)
 Prev: [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 Next: [Implementation Details](Implementation-Details)

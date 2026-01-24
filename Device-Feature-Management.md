@@ -61,13 +61,6 @@ through `SimpleEntityManager.validate_entities_on_startup()` and
 The matrix state is stored in the Home Assistant config entry under the
 `device_feature_matrix` key so configuration persists across restarts.
 
-## Contents
-
-- Device filtering
-- DeviceFeatureMatrix
-- Per-device feature enablement
-- Matrix state management
-
 Back to: [Home](Home)
 Prev: [Framework Foundation](Framework-Foundation)
 Next: [Entity Management](Entity-Management)

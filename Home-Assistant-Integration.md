@@ -44,13 +44,6 @@ High-level flow:
 - Services are registered dynamically based on enabled features.
 - WebSocket APIs are used for real-time UI components.
 
-## Contents
-
-- Platform integration architecture
-- Entity naming system
-- Configuration flow integration
-- Service integration
-
 Back to: [Home](Home)
 Prev: [Entity Management](Entity-Management)
 Next: [Frontend Architecture](Frontend-Architecture)

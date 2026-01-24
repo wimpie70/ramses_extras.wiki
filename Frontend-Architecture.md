@@ -122,14 +122,6 @@ WebSocket (`ramses_extras/get_entity_mappings`) using:
 
 Results are cached per card instance to avoid repeated WebSocket calls.
 
-## Contents
-
-- JavaScript card system
-- Real-time message system
-- Translation system
-- Template systems
-- Entity resolution in cards
-
 Back to: [Home](Home)
 Prev: [Home Assistant Integration](Home-Assistant-Integration)
 Next: [Development Guide](Development-Guide)

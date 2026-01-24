@@ -89,20 +89,11 @@ Common helper areas:
 
 ## Usage examples
 
-The architecture doc contains examples for:
+Examples include:
 
 - configuration management
 - platform entities
 - service framework
-
-## Contents
-
-- Framework architecture overview
-- Setup framework
-- Base classes
-- Helper modules
-- Framework services
-- Usage examples
 
 Back to: [Home](Home)
 Prev: [Feature System](Feature-System)

@@ -134,14 +134,6 @@ See:
 
 - [Getting Started (Users)](Getting-Started-Users)
 
-## Contents
-
-- High-level architecture
-- Core design principles
-- Directory structure
-- Integration flow
-- `ramses_cc` integration architecture
-
 Back to: [Home](Home)
 Prev: [Getting Started (Developers)](Getting-Started-Devs)
 Next: [Feature System](Feature-System)

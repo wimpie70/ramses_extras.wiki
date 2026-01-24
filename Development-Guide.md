@@ -66,12 +66,6 @@ tests/
 └── test_registry.py
 ```
 
-## Contents
-
-- Coding standards and conventions
-- Development workflow
-- Testing structure
-
 Back to: [Home](Home)
 Prev: [Frontend Architecture](Frontend-Architecture)
 Next: [Debugging and Troubleshooting](Debugging-and-Troubleshooting)

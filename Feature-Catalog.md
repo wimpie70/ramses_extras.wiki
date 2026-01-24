@@ -90,4 +90,4 @@ For now, this page does not include screenshots.
 
 Back to: [Home](Home)
 Prev: [Overview](Overview)
-Next: [System Architecture](System-Architecture)
+Next: [Getting Started (Users)](Getting-Started-Users)
