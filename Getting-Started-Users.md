@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Home Assistant installed and running.
+- Home Assistant >=2026.1.0 installed and running.
 - The `ramses_cc` integration installed and working (device communication).
 - `ramses_extras` installed (typically via HACS or manual install).
 
