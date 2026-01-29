@@ -38,10 +38,18 @@ Symptoms:
 Things to check:
 
 - asset deployment completed successfully
-- files exist under `config/www/ramses_extras/` (versioned path)
+- files exist under `config/www/ramses_extras/`
 - browser console for JS errors
 - feature is UI-enabled
 - hard refresh your browser cache
+
+If the browser console shows 404s like:
+
+- `/local/ramses_extras/v0.13.1/helpers/main.js`
+
+Then Home Assistant still has a legacy Lovelace resource entry pointing to an old, versioned URL. Remove any `/local/ramses_extras/v...` entries and add the stable bootstrap resource (type: `module`):
+
+- `/local/ramses_extras/helpers/main.js?v=<version>`
 
 ### WebSocket command failures
 

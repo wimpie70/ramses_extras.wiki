@@ -44,6 +44,18 @@ Some features will have their own setup menu's.
 Some features provide custom Lovelace cards (JavaScript). Once the integration is set up and cards are deployed/registered, you can add cards through the Lovelace UI.
 This may need a restart and a browser reload. Reload the browser with cleared cache (Ctrl-Shft-R or Command (⌘)-Shft-R (MAC))
 
+If you upgraded from an older version, you may still have a legacy Lovelace resource entry that points to a versioned directory:
+
+- `/local/ramses_extras/vX.Y.Z/helpers/main.js`
+
+Remove any legacy `/local/ramses_extras/v...` resource entries from:
+
+- **Settings → Dashboards → Resources**
+
+Then add the current bootstrap resource (type: `module`):
+
+- `/local/ramses_extras/helpers/main.js?v=<version>`
+
 ## Next
 
 - Architecture overview: [Overview](Overview)
