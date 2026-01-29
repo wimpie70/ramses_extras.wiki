@@ -50,6 +50,9 @@ If the browser console shows 404s like:
 Then Home Assistant still has a legacy Lovelace resource entry pointing to an old, versioned URL. Remove any `/local/ramses_extras/v...` entries and add the stable bootstrap resource (type: `module`):
 
 - `/local/ramses_extras/helpers/main.js?v=<version>`
+ 
+Also restart HA and your hard-reload your browser
+
 
 ### WebSocket command failures
 

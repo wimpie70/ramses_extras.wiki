@@ -56,6 +56,8 @@ Then add the current bootstrap resource (type: `module`):
 
 - `/local/ramses_extras/helpers/main.js?v=<version>`
 
+Also restart HA and your hard-reload your browser
+
 ## Next
 
 - Architecture overview: [Overview](Overview)
