@@ -31,6 +31,10 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Add the card in a dashboard.
   - When creating the card, select a FAN device.
 - Prerequisites:
+  - **⚠️ IMPORTANT**: Configure ramses_cc Advanced Features:
+    - Enable **Message Events** with regex: `31DA|10D0`
+    - Enable **Send Packet Service**
+    - Without these, the card will only show static data without real-time updates or control
   - FAN-related features typically require a **bound REM** mapping (see
     [Getting Started (Users)](Getting-Started-Users)).
 
