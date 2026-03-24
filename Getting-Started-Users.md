@@ -39,7 +39,7 @@ Example:
 
 ## Enable Ramses Extras (UI)
 
-After Installing Ramses Extras (HACS or manual) it still needs to be added to HA.
+After installing Ramses Extras (HACS or manual) it still needs to be added to HA.
 
 1. Go to:
    - **Settings → Devices & Services**
@@ -47,19 +47,34 @@ After Installing Ramses Extras (HACS or manual) it still needs to be added to HA
    - **Add Integration**
 3. Search for:
    - **Ramses Extras**
-4. When the configuration menu pops-up, select which features to enable.
-This menu can be entered later from the gear icon.
-Some features will have their own setup menu's.
+4. When the configuration menu pops up, select which features to enable.
+   This menu can be entered later from the gear icon.
+   Some features will have their own setup menus.
 
 ## Verify it is working
 
 - Check Home Assistant logs for `ramses_extras` startup messages.
 - Confirm expected entities appear for enabled features.
+- For FAN devices, confirm the shared diagnostics appear:
+  - `sensor.fan_control_mode_{device_id}`
+  - `binary_sensor.transport_state_{device_id}`
+
+## HVAC fan control behavior
+
+When using the HVAC Fan Card with direct fan commands:
+
+- `low`, `medium`, and `high` card actions now create a **sticky manual override**.
+- While manual override is active, humidity and CO2 automation stay suspended for that FAN.
+- Sending the card back to `auto` clears the manual override and allows feature automation to resume.
+- The HVAC Fan Card shows:
+  - a control-mode badge (`Manual`, `Extras Auto`, `Unit Auto`)
+  - the winning manual speed in the main mode label while manual override is active
+  - `Manual` in the Balance / CO2 status sections when those automations are being overridden
 
 ## Lovelace cards
 
 Some features provide custom Lovelace cards (JavaScript). Once the integration is set up and cards are deployed/registered, you can add cards through the Lovelace UI.
-This may need a restart and a browser reload. Reload the browser with cleared cache (Ctrl-Shft-R or Command (⌘)-Shft-R (MAC))
+This may need a restart and a browser reload. Reload the browser with cleared cache (Ctrl-Shft-R or Command (⌘)-Shft-R (MAC)).
 
 If you upgraded from an older version, you may still have a legacy Lovelace resource entry that points to a versioned directory:
 
@@ -73,7 +88,7 @@ Then add the current bootstrap resource (type: `module`):
 
 - `/local/ramses_extras/helpers/main.js?v=<version>`
 
-Also restart HA and your hard-reload your browser
+Also restart HA and hard-reload your browser.
 
 ## Next
 

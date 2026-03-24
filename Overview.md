@@ -29,13 +29,17 @@ The overall goal is to keep functionality modular:
 ## Current features
 
 - Default feature (always enabled)
-  - Shared/common entities and WebSocket endpoints used by other features.
+  - Shared/common entities, diagnostics, and WebSocket endpoints used by other features.
+  - Includes shared FAN diagnostics such as `sensor.fan_control_mode_{device_id}` and `binary_sensor.transport_state_{device_id}`.
 - HVAC Fan Card
   - Advanced Lovelace card for FAN monitoring/control.
+  - Supports sticky manual override, control-mode badges, and clear manual-state indicators when automation is overridden.
 - Humidity Control
-  - Humidity-based automation and entities.
+  - Humidity-based automation and entities that publish demand to the shared fan-speed arbiter.
+- CO2 Control
+  - CO2-based automation and entities that publish demand to the shared fan-speed arbiter.
 - Sensor Control
-  - Central sensor mapping/override system for Humidity Control + HVAC Fan Card.
+  - Central sensor mapping/override system for Humidity Control, CO2 Control, and HVAC Fan Card.
 - Ramses Debugger
   - Debugging tools: traffic analyser, log explorer, packet log explorer.
 

@@ -13,7 +13,7 @@ integration registers a single **bootstrap resource** (`main.js`).
 - `main.js` uses a `MutationObserver` to watch for Ramses Extras custom element
   tags appearing in the DOM.
 - When a tag is detected, it uses dynamic `import()` to load the corresponding
-  card module from its (versioned) deployment path.
+  card module from its deployment path.
 
 Result: dashboards only download the cards they actually use.
 
@@ -22,7 +22,7 @@ Result: dashboards only download the cards they actually use.
 All Ramses Extras cards extend:
 
 - Source: `custom_components/ramses_extras/framework/www/ramses-base-card.js`
-- Deployed: `/local/ramses_extras/v{version}/helpers/ramses-base-card.js`
+- Deployed helper path: `/local/ramses_extras/helpers/ramses-base-card.js?v={version}`
 
 The base card centralizes:
 
@@ -59,13 +59,13 @@ appear/disappear immediately.
 
 ### Deployment & versioning
 
-To avoid stale browser caches, static assets are deployed to a versioned path:
-
-`/config/www/ramses_extras/v{version}/...`
+To avoid stale browser caches, card assets are still deployed under
+`/config/www/ramses_extras/v{version}/...`, but the Lovelace bootstrap resource
+now uses a **stable path** with a cache-busting query string.
 
 Only one Lovelace resource is registered:
 
-- URL: `/local/ramses_extras/v{version}/helpers/main.js`
+- URL: `/local/ramses_extras/helpers/main.js?v=<version>`
 - Type: `module`
 
 ### Theme-adaptive styling
@@ -165,6 +165,8 @@ On the backend, entity mappings are derived from each feature's `const.py` using
 - Or (when a feature is UI-focused) `*_CONST["entity_mappings"]`
 
 The result is cached on the card instance (`_cachedEntities`) to avoid repeated WebSocket calls.
+
+For the HVAC Fan Card, those mappings now include shared default-feature diagnostics such as `fan_control_mode_entity`, so the UI can display the current control source and manual-override state without hardcoding entity IDs.
 
 This keeps frontend cards and editors from hardcoding entity IDs, while still allowing advanced cards to override `getRequiredEntities()` when needed.
 

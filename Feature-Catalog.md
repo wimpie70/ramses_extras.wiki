@@ -12,6 +12,9 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 - Provides:
   - Shared WebSocket endpoints.
   - Shared framework entities/utilities.
+  - Shared diagnostic entities for FAN devices such as:
+    - `sensor.fan_control_mode_{device_id}`
+    - `binary_sensor.transport_state_{device_id}`
 - Configuration:
   - Always enabled (not listed in the feature selection UI).
 
@@ -23,9 +26,16 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 - Purpose:
   - A .js card for monitoring and controlling FAN devices.
 - Provides:
-  - Overview of sensors, direct updates.
+  - Overview of sensors and direct updates.
   - Editing of configuration parameters and related entities.
-  - Integration with Humidity Control and Sensor Control (you can map a co2 device to be displayed).
+  - Integration with Humidity Control, CO2 Control, and Sensor Control.
+  - Sticky manual override for direct fan commands.
+  - A control-mode badge showing whether control is currently:
+    - `Manual`
+    - `Extras Auto`
+    - `Unit Auto`
+  - A main mode label that shows the winning manual speed (`low`, `medium`, `high`) while manual override is active.
+  - Status sections that show `Manual` when Balance or CO2 automation is currently overridden by a manual fan command.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Add the card in a dashboard.
@@ -34,7 +44,7 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - **⚠️ IMPORTANT**: Configure ramses_cc Advanced Features:
     - Enable **Message Events** with regex: `31DA|10D0`
     - Enable **Send Packet Service**
-    - Without these, the card will only show static data without real-time updates or control
+    - Without these, the card will only show static data without real-time updates or control.
   - FAN-related features typically require a **bound REM** mapping (see
     [Getting Started (Users)](Getting-Started-Users)).
 
@@ -45,7 +55,20 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
 - Provides:
   - Entities (sensors/switches/etc. depending on device + configuration).
   - Python-based automation (no YAML automations).
-  - Controlled by the HVAC Fan Card or directly by the entities .
+  - Automation demand that is published to the shared fan-speed arbiter.
+  - Automatic suspension while sticky manual override is active.
+- Configuration:
+  - Enable the feature in the Ramses Extras options flow.
+  - Select the devices to enable it for.
+
+## CO2 Control
+
+- Purpose:
+  - CO2-based ventilation control for FAN devices.
+- Provides:
+  - Entities and Python-based automation for CO2-driven ventilation decisions.
+  - Automation demand that is published to the shared fan-speed arbiter.
+  - Automatic suspension while sticky manual override is active.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.
@@ -59,7 +82,7 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Resolver/mapping logic with deterministic precedence.
   - Support for internal, external, and derived sensor sources.
   - Fail-closed behavior for invalid/missing entities.
-  - Integration with Humidity Control and HVAC Fan Card.
+  - Integration with Humidity Control, CO2 Control, and HVAC Fan Card.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.

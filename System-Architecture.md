@@ -30,12 +30,13 @@
 ### Framework foundation
 
 - Shared base classes for entities and automations.
-- Reusable helpers for setup, config flows, registry operations, etc.
+- Reusable helpers for setup, config flows, registry operations, shared fan-control policy, and diagnostics.
 
 ### Python-based automations (not YAML)
 
 - Automations are implemented as Python classes.
 - They listen to ramses_cc events and device state changes.
+- FAN-related automations publish demand to the shared fan-speed arbiter instead of directly owning final fan state.
 
 ### ramses_cc integration hooks
 
@@ -47,6 +48,7 @@
 
 - Standard HA platforms (sensor/switch/binary_sensor/number).
 - Type-safe entity implementations.
+- Shared diagnostics from the default feature for FAN devices.
 
 ## Directory structure (overview)
 
@@ -63,7 +65,7 @@ The main setup pipeline is orchestrated by the setup framework in
 
 ### Setup phases (summary)
 
-- Early entry setup (async_setup_entry)
+- Early entry setup (`async_setup_entry`)
   - Initializes `hass.data` state
   - Watches the entity registry for new ramses_cc entities
 
@@ -71,7 +73,7 @@ The main setup pipeline is orchestrated by the setup framework in
   - Load feature definitions + import enabled feature platform modules
   - Discover devices and coordinate `async_setup_platforms` with ramses_cc
   - Setup WebSocket integration
-  - Deploy Lovelace card assets (versioned) + expose frontend config
+  - Deploy Lovelace card assets + expose frontend config
   - Register services
   - Validate entities + cleanup orphaned devices
   - Create and start feature instances (automation lifecycle)
@@ -96,11 +98,14 @@ authoritative.
 
 ### Asset deployment strategy
 
-Frontend (Lovelace) assets are deployed to a versioned path under:
+Frontend card assets are deployed under versioned directories in
+`/config/www/ramses_extras/v{version}/...`, while the Lovelace bootstrap
+resource uses a stable path with a cache-busting query string:
 
-`/config/www/ramses_extras/v{version}/...`
+- `/local/ramses_extras/helpers/main.js?v=<version>`
 
-This avoids stale browser caches and allows safe cleanup of old versions.
+This keeps browser caching predictable without requiring users to update the
+resource URL on every release.
 
 ### Device discovery strategy
 
