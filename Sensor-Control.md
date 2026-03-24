@@ -2,6 +2,8 @@
 
 Sensor Control is a framework-level feature that provides a centralized way to configure which Home Assistant entities provide sensor data (temperature, humidity, CO₂, absolute humidity) for each device.
 
+Sensor Control is configured for FAN devices. CO₂ is still a supported metric inside that FAN-oriented configuration, but Sensor Control no longer presents a separate standalone CO2 device type in the options flow.
+
 ## Purpose and Scope
 
 Sensor Control is intentionally limited to **choosing** which existing entities provide sensor inputs. It does not create new entities and it does not contain device-specific automation logic.
@@ -99,6 +101,33 @@ CO₂ support is currently focused on using a dedicated CO₂ device as an exter
 
 This architecture leaves room to later extend CO₂ behaviour without changing how other features consume the data.
 
+## Area Sensors
+
+Sensor Control also supports per-device area sensor definitions.
+
+An area sensor entry lets you describe one room or zone contribution for a FAN device using a stable `source_id` plus user-facing metadata such as:
+
+- `label`
+- `temperature_entity`
+- `humidity_entity`
+- optional `co2_entity`
+- optional `co2_threshold_entity`
+- fallback `co2_threshold`
+- `zone_id`
+- whether the area is enabled
+- whether area CO2 is enabled for that source
+
+These area entries are consumed by features and cards as structured inputs rather than as loose ad hoc entity references.
+
+### How area sensors are used
+
+- Humidity-related area inputs are shown in the HVAC Fan Card's Balance section.
+- CO2-enabled area inputs are shown in the card's CO2 section.
+- CO2 Control can use those mapped area sensors as trigger sources.
+- The card can highlight which specific area source is currently contributing to a humidity or CO2 trigger.
+
+This makes Sensor Control more than a simple per-metric override table. It also becomes the place where multi-room sensor intent is described for FAN-related features.
+
 ## Practical Scenarios
 
 Sensor Control is particularly valuable when you have **heterogeneous FAN hardware** or when built-in sensors are not representative for the rooms you want to ventilate or heat.
@@ -124,7 +153,7 @@ In all cases, the resolver hides the complexity and exposes a uniform "effective
 1. Enable the **Sensor Control** feature in the Ramses Extras config flow.
 2. Open the Sensor Control configuration:
    - Select the FAN device you want to configure.
-   - Choose a metric group (indoor, outdoor, CO₂, absolute humidity).
+   - Choose a metric group (indoor, outdoor, CO₂, absolute humidity, or area sensors).
 3. For each metric in the group, choose:
    - **Internal** to use the default internal mapping.
    - **External** and select an HA sensor entity.
@@ -133,6 +162,7 @@ In all cases, the resolver hides the complexity and exposes a uniform "effective
      - If you select a direct external absolute humidity sensor, Sensor Control treats the default absolute humidity sensor as a pass-through for that external entity (no internal calculation).
    - **None** to explicitly disable that metric.
 4. Repeat for other groups and devices as needed.
+   - For **area sensors**, add one or more named sources and provide the humidity and/or CO2 entities that should represent that area.
 5. Confirm changes in the main Ramses Extras confirmation step.
 
 The Sensor Control configuration flow also provides two read-only summaries to make complex setups easier to reason about:

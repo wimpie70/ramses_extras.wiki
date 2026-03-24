@@ -30,12 +30,13 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Editing of configuration parameters and related entities.
   - Integration with Humidity Control, CO2 Control, and Sensor Control.
   - Sticky manual override for direct fan commands.
+  - A visible HA-only `Auto` toggle indicator showing whether extras automation is currently enabled or disabled for that device.
   - A control-mode badge showing whether control is currently:
     - `Manual`
     - `Extras Auto`
     - `Unit Auto`
   - A main mode label that shows the winning manual speed (`low`, `medium`, `high`) while manual override is active.
-  - Status sections that show `Manual` when Balance or CO2 automation is currently overridden by a manual fan command.
+  - Status sections that preserve feature state while manual override is active, for example `Balance → On + Manual`.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Add the card in a dashboard.
@@ -69,9 +70,13 @@ Note: configuration is generally done via the Home Assistant UI (options flow).
   - Entities and Python-based automation for CO2-driven ventilation decisions.
   - Automation demand that is published to the shared fan-speed arbiter.
   - Automatic suspension while sticky manual override is active.
+  - Automatic suspension while extras control is intentionally disabled from Home Assistant.
+  - Integration with Sensor Control area mappings so external room CO2 sensors can participate in the control decision.
+  - Status that remains visible in the HVAC Fan Card while the fan is under manual control.
 - Configuration:
   - Enable the feature in the Ramses Extras options flow.
   - Select the devices to enable it for.
+  - Configure CO2 sources through Sensor Control when you want to use external or per-area sensors instead of only the device-local value.
 
 ## Sensor Control
 
