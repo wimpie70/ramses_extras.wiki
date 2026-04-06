@@ -63,4 +63,3 @@ Event payloads typically include `device_id`, `device_type`, and the list of
 
 Back to: [Home](Home)
 Prev: [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
-Next: [Implementation Details](Implementation-Details)

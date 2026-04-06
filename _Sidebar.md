@@ -32,4 +32,3 @@
 - [Development Guide](Development-Guide)
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 - [API Reference](API-Reference)
-- [Implementation Details](Implementation-Details)

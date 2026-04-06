@@ -204,5 +204,3 @@ Provides reusable components that all features can use:
 Thin wrapper files that forward to feature-specific implementations.
 
 Back to: [Home](Home)
-Prev: [Implementation Details](Implementation-Details)
-Next: [Home](Home)
