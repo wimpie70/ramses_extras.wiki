@@ -18,7 +18,9 @@ Version 0.19.0
 
 ## Misc
 - [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
+- [DIY Zone Valves](DIY-Zone-Valves)
 - [Fan Control](Fan-Control)
+- [Advanced Settings](Advanced-Settings)
 
 ## Architecture
 - [System Architecture](System-Architecture)

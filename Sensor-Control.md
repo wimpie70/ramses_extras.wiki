@@ -1,4 +1,4 @@
-# Sensor Control
+# FAN Configuration (Sensor Control)
 
 Sensor Control is a framework-level feature that provides a centralized way to configure which Home Assistant entities provide sensor data (temperature, humidity, CO₂, absolute humidity) for each device.
 

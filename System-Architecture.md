@@ -140,5 +140,5 @@ See:
 - [Getting Started (Users)](Getting-Started-Users)
 
 Back to: [Home](Home)
-Prev: [Sensor Control](Sensor-Control)
+Prev: [FAN Configuration (Sensor Control)](Sensor-Control)
 Next: [Feature System](Feature-System)

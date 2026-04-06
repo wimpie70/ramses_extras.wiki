@@ -46,13 +46,13 @@ CO2-based ventilation automation for maintaining healthy indoor air quality with
 - **Documentation:** [CO2 Control](CO2-Control)
 - **Configuration:** Enable feature, select devices, configure CO2 sensors per zone
 
-### Sensor Control
+### FAN Configuration (Sensor Control)
 
 Centralized sensor configuration acting as single source of truth for all features. Includes the FAN Map observability card.
 
 - **Purpose:** Centralized sensor mapping and resolution for temperature, humidity, CO2
 - **Provides:** Entity resolver, area sensor support, fail-closed behavior, FAN Map card
-- **Documentation:** [Sensor Control](Sensor-Control), [FAN Map](FAN-Map)
+- **Documentation:** [FAN Configuration (Sensor Control)](Sensor-Control), [FAN Map](FAN-Map)
 - **Configuration:** Enable feature, configure per-device sensor mappings and area sensors
 
 ### Ramses Debugger
@@ -85,7 +85,7 @@ When configuring Ramses Extras, you can enable these features per device:
 
 - **Humidity Control (Balance)** – For bathrooms, kitchens, moisture-prone areas
 - **CO2 Control** – For bedrooms, offices, occupied spaces
-- **Sensor Control** – Required for all other features (sensor mapping)
+- **FAN Configuration (Sensor Control)** – Required for all other features (sensor mapping)
 - **HVAC Fan Card** – For UI control and monitoring
 - **Ramses Debugger** – For troubleshooting and development
 
@@ -93,7 +93,7 @@ When configuring Ramses Extras, you can enable these features per device:
 
 Some features depend on others:
 
-- **Sensor Control** → Required by Humidity Control, CO2 Control, HVAC Fan Card
+- **FAN Configuration (Sensor Control)** → Required by Humidity Control, CO2 Control, HVAC Fan Card
 - **Default Feature** → Required by all features (always enabled)
 - **ramses_cc** → Required for RF communication and device discovery
 
@@ -102,7 +102,7 @@ Some features depend on others:
 Recommended setup sequence:
 
 1. Install and configure **ramses_cc** with bound REM
-2. Enable **Sensor Control** and configure sensor mappings
+2. Enable **FAN Configuration (Sensor Control)** and configure sensor mappings
 3. Enable desired control features (Humidity/CO2 Control)
 4. Add **HVAC Fan Card** to dashboard for control
 5. Use **Ramses Debugger** if needed for troubleshooting

@@ -145,6 +145,8 @@ logger:
 
 ### Integration advanced settings
 
+> **Note**: For complete advanced settings and configuration options, see [Advanced Settings](Advanced-Settings).
+
 Ramses Extras provides integration-level settings (via the options flow) that affect both backend and frontend debugging:
 
 - **`debug_mode`**

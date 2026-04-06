@@ -49,13 +49,13 @@ During shower:          85%  →  SPIKE DETECTED
 Spike detection uses:
 - **Rise threshold** – Percentage increase to trigger (default 10%)
 - **Window minutes** – Time window to evaluate the spike (default 5 min)
-- **Area sensors** – Configured in Sensor Control with spike detection enabled
+- Area sensors – Configured in FAN Configuration (Sensor Control) with spike detection enabled
 
 ## Configuration
 
 ### Prerequisites
 
-1. Configure **Sensor Control** first:
+1. Configure **FAN Configuration (Sensor Control)** first:
    - Set up indoor temperature and humidity sensors
    - Set up outdoor temperature and humidity sensors
    - Configure area sensors with spike detection enabled
@@ -173,7 +173,7 @@ These are used internally by the automation logic.
 ### "Humidity spikes not detected"
 
 Check:
-- Area sensors are configured in Sensor Control
+- Area sensors are configured in FAN Configuration (Sensor Control)
 - Spike detection is enabled for the area
 - `spike_rise_percent` and `spike_window_minutes` are set appropriately
 - Sensor update frequency is sufficient
@@ -230,4 +230,4 @@ The automation uses these control modes:
 - **spike_boost** – Responding to area humidity spike
 - **manual** – Dehumidification switch manually turned on
 
-Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Sensor Control](Sensor-Control)
+Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [FAN Configuration (Sensor Control)](Sensor-Control)

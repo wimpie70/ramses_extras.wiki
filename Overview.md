@@ -50,7 +50,7 @@ The overall goal is to keep functionality modular:
   - Entities that publish demand to the shared fan-speed arbiter.
 - CO2 Control
   - CO2-based automation and entities that publish demand to the shared fan-speed arbiter.
-- Sensor Control
+- FAN Configuration (Sensor Control)
   - Central sensor mapping/override system for Humidity Control, CO2 Control, and HVAC Fan Card.
   - Includes zone configuration for multi-room ventilation control with valve actuators.
 - Ramses Debugger

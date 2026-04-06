@@ -120,7 +120,7 @@ In **FAN Configuration**:
 - **ORCON Native Zones** – Built into your FAN system, read-only
 - **Custom Valves** – Physical valves (e.g., Shelly 2PM Gen3) you add to ducts
 
-For now Ramses Extras only supports custom-build valves controlled by Shelly devices.
+> **⚠️ Important**: For now Ramses Extras only supports custom-build valves controlled by Shelly devices. Other valve types may be supported in future versions.
 
 
 ### How Zones Relate to Areas
