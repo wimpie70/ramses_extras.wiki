@@ -12,7 +12,7 @@ Create your own zone valves for multi-room ventilation control.
 
 <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/valves.jpg" alt="DIY Zone Valve Components" width="600">
 
-*Typical setup showing Shelly controller, damper, and wiring components*
+*Setup example showing Shelly controller, damper, and wiring components*
 
 ## Setup Steps
 
