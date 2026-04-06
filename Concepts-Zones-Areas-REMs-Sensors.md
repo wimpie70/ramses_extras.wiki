@@ -284,4 +284,4 @@ To fully configure a bedroom with CO2 monitoring and valve control:
    - When bedroom CO2 > 1000 ppm → Zone opens, others may close a bit to maintain airflow → Fan increases
    - When CO2 normalizes → all zones open → Fan normalizes
 
-Back to: [Home](Home) | Prev: [Zones](Zones) | Next: [Configuration Export/Import](Configuration-Export-Import)
+Back to: [Home](Home) | Prev: [FAN Map](FAN-Map) | Next: [Configuration Export/Import](Configuration-Export-Import)

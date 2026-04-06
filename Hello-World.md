@@ -138,4 +138,4 @@ Use Hello World to learn:
 - [Entity Management](Entity-Management) – Entity creation and management
 - [Frontend Architecture](Frontend-Architecture) – Card development guide
 
-Back to: [Home](Home) | Prev: [Feature Catalog](Feature-Catalog) | Next: [HVAC Fan Card](HVAC-Fan-Card)
+Back to: [Home](Home) | Prev: [Default Feature](Default-Feature) | Next: [HVAC Fan Card](HVAC-Fan-Card)

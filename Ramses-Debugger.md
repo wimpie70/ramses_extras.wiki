@@ -219,4 +219,4 @@ Reset with:
 - [Configuration Export/Import](Configuration-Export-Import) – YAML export details
 - [FAN Configuration](Sensor-Control) – Configuration reference
 
-Back to: [Home](Home) | Prev: [HVAC Fan Card](HVAC-Fan-Card) | Next: [Default Feature](Default-Feature)
+Back to: [Home](Home) | Prev: [HVAC Fan Card](HVAC-Fan-Card) | Next: [Hello World](Hello-World)

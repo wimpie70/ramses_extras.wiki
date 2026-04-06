@@ -116,4 +116,4 @@ This shouldn't happen in sticky manual mode. If it does:
 - If showing **Manual** with no speed button pressed: You may have an old manual override active; press **Auto** to clear
 
 
-Back to: [Home](Home) | Prev: [Sensor Control](Sensor-Control) | Next: [CO2 Control](CO2-Control)
+Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Humidity Control](Humidity-Control)

@@ -330,4 +330,4 @@ Both features work well together:
 - Humidity Control manages moisture and comfort
 - Configure both for comprehensive automation
 
-Back to: [Home](Home) | Prev: [Fan Control](Fan-Control) | Next: [Zones](Zones)
+Back to: [Home](Home) | Prev: [Feature Catalog](Feature-Catalog) | Next: [Fan Control](Fan-Control)

@@ -322,4 +322,4 @@ Use the Ramses Debugger to inspect configuration:
 }
 ```
 
-Back to: [Home](Home) | Prev: [Zones](Zones) | Next: [Development Guide](Development-Guide)
+Back to: [Home](Home) | Prev: [Concepts: Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors) | Next: [Development Guide](Development-Guide)

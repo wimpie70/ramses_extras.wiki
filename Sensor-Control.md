@@ -195,5 +195,5 @@ Device sensors (internal + external HA entities)
 This makes it clear that Sensor Control is the **single source of truth** for which entities are used as sensor inputs across features.
 
 Back to: [Home](Home)
-Prev: [Feature Catalog](Feature-Catalog)
+Prev: [Humidity Control](Humidity-Control)
 Next: [System Architecture](System-Architecture)
