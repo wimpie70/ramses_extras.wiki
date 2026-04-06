@@ -21,21 +21,18 @@ For full functionality of Ramses Extras features (especially the HVAC Fan Card),
    - In the same **Advanced Features** section
    - Enable **Send Packet Service**
 
+3. **Bound REM Device** (required for FAN-related features):
+   - Ensure your FAN device has a bound REM in ramses_cc configuration
+   - Example configuration:
+     ```
+     "37:168270":
+       class: REM
+     "32:153289":
+       bound: "37:168270"
+       class: FAN
+     ```
+
 > **Why this matters**: Without these settings, the HVAC Fan Card will only show static entity states and won't receive real-time updates or allow control commands.
-
-## Ramses RF prerequisite: bound REM (for FAN-related features)
-
-When using FAN-related features, make sure Ramses RF has the **bound** trait defined for your FAN.
-
-Example:
-
-```
-"37:168270":
-  class: REM
-"32:153289":
-  bound: "37:168270"
-  class: FAN
-```
 
 ## Enable Ramses Extras (UI)
 
@@ -48,7 +45,16 @@ After installing Ramses Extras (HACS or manual) it still needs to be added to HA
 3. Search for:
    - **Ramses Extras**
 4. When the configuration menu pops up, select which features to enable.
-   This menu can be entered later from the gear icon.
+
+Available features include:
+- **Humidity Control (Balance)** - Automatic humidity-based ventilation
+- **CO2 Control** - CO2-based ventilation for air quality
+- **Sensor Control** - Central sensor mapping and zone configuration (required for other features)
+- **HVAC Fan Card** - Advanced control interface
+- **Ramses Debugger** - Debugging tools
+- **Default Feature** - Always enabled (shared functionality)
+
+This menu can be entered later from the gear icon.
    Some features will have their own setup menus.
 
 ## Verify it is working

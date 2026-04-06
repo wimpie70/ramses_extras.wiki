@@ -1,167 +1,112 @@
 # Feature Catalog
 
-This page provides a catalog of Ramses Extras features, what they provide,
-and how they are typically configured.
+This page provides an overview of all Ramses Extras features. Each feature has its own detailed documentation page linked below.
 
-Note: configuration is generally done via the Home Assistant UI (options flow).
+Note: Configuration is generally done via the Home Assistant UI (options flow).
 
-## Default feature
+## Core Features
 
-- Purpose:
-  - Common/shared functionality used by other features.
-- Provides:
-  - Shared WebSocket endpoints.
-  - Shared framework entities/utilities.
-  - Shared diagnostic entities for FAN devices such as:
-    - `sensor.fan_control_mode_{device_id}`
-    - `binary_sensor.transport_state_{device_id}`
-- Configuration:
-  - Always enabled (not listed in the feature selection UI).
+### Default Feature
 
-## HVAC Fan Card
+Always-enabled infrastructure providing shared functionality.
+
+- **Purpose:** Common/shared functionality used by other features
+- **Provides:** Shared WebSocket endpoints, framework entities, diagnostic sensors
+- **Documentation:** [Default Feature](Default-Feature)
+- **Configuration:** Always enabled (not listed in feature selection UI)
+
+### HVAC Fan Card
+
+Main control interface for ventilation systems with real-time 31DA data.
 
 <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_1.png" width="128" /></a>
 <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_2.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/hvac_fan_card_2.png" width="128" /></a>
 
-- Purpose:
-  - A .js card for monitoring and controlling FAN devices.
-- Provides:
-  - Overview of sensors and direct updates.
-  - Editing of configuration parameters and related entities.
-  - Integration with Humidity Control, CO2 Control, and Sensor Control.
-  - Sticky manual override for direct fan commands.
-  - A visible HA-only `Auto` toggle indicator showing whether extras automation is currently enabled or disabled for that device.
-  - A control-mode badge showing whether control is currently:
-    - `Manual`
-    - `Extras Auto`
-    - `Unit Auto`
-  - A main mode label that shows the winning manual speed (`low`, `medium`, `high`) while manual override is active.
-  - Status sections that preserve feature state while manual override is active, for example `Balance → On + Manual`.
-- Configuration:
-  - Enable the feature in the Ramses Extras options flow.
-  - Add the card in a dashboard.
-  - When creating the card, select a FAN device.
-- Prerequisites:
-  - **⚠️ IMPORTANT**: Configure ramses_cc Advanced Features:
-    - Enable **Message Events** with regex: `31DA|10D0`
-    - Enable **Send Packet Service**
-    - Without these, the card will only show static data without real-time updates or control.
-  - FAN-related features typically require a **bound REM** mapping (see
-    [Getting Started (Users)](Getting-Started-Users)).
+- **Purpose:** Custom Lovelace card for monitoring and controlling FAN devices
+- **Provides:** Real-time data display, manual controls, parameter editing, zone status
+- **Documentation:** [HVAC Fan Card](HVAC-Fan-Card)
+- **Configuration:** Enable feature, add card to dashboard, select FAN device
+- **Prerequisites:** Configure ramses_cc Message Events (31DA|10D0) and Send Packet Service
 
-## Humidity Control
+### Humidity Control (Balance)
 
-- Purpose:
-  - Humidity-based ventilation control.
-- Provides:
-  - Entities (sensors/switches/etc. depending on device + configuration).
-  - Python-based automation (no YAML automations).
-  - Automation demand that is published to the shared fan-speed arbiter.
-  - Automatic suspension while sticky manual override is active.
-- Configuration:
-  - Enable the feature in the Ramses Extras options flow.
-  - Select the devices to enable it for.
+Automatic ventilation based on humidity levels and spikes, comparing indoor/outdoor absolute humidity.
 
-## CO2 Control
+- **Purpose:** Humidity-based ventilation control with balance mode and spike detection
+- **Provides:** Dehumidification entities, automation logic, zone demand management
+- **Documentation:** [Humidity Control (Balance)](Humidity-Control)
+- **Configuration:** Enable feature, select devices, configure area sensors for spike detection
 
-- Purpose:
-  - CO2-based ventilation control for FAN devices.
-- Provides:
-  - Entities and Python-based automation for CO2-driven ventilation decisions.
-  - Automation demand that is published to the shared fan-speed arbiter.
-  - Automatic suspension while sticky manual override is active.
-  - Automatic suspension while extras control is intentionally disabled from Home Assistant.
-  - Integration with Sensor Control area mappings so external room CO2 sensors can participate in the control decision.
-  - Status that remains visible in the HVAC Fan Card while the fan is under manual control.
-- Configuration:
-  - Enable the feature in the Ramses Extras options flow.
-  - Select the devices to enable it for.
-  - Configure CO2 sources through Sensor Control when you want to use external or per-area sensors instead of only the device-local value.
+### CO2 Control
 
-## Sensor Control
+CO2-based ventilation automation for maintaining healthy indoor air quality with high priority.
 
-- Purpose:
-  - Centralized configuration for which entities provide sensor data (temperature/humidity/CO₂/absolute humidity) for each device.
-  - Acts as single source of truth for sensor wiring across all features.
-- Provides:
-  - Resolver/mapping logic with deterministic precedence.
-  - Support for internal, external, and derived sensor sources.
-  - Fail-closed behavior for invalid/missing entities.
-  - Integration with Humidity Control, CO2 Control, and HVAC Fan Card.
-- Configuration:
-  - Enable the feature in the Ramses Extras options flow.
-  - Select the devices to enable it for.
-  - Configure per-device, per-metric mappings (indoor, outdoor, CO₂, absolute humidity groups).
-- Details:
-  - See [Sensor Control](Sensor-Control) for comprehensive documentation including practical scenarios, data flow, and configuration walkthrough.
+- **Purpose:** CO2-based ventilation control with priority over humidity control
+- **Provides:** CO2 entities, zone-based monitoring, high-priority automation
+- **Documentation:** [CO2 Control](CO2-Control)
+- **Configuration:** Enable feature, select devices, configure CO2 sensors per zone
 
-## Ramses Debugger
+### Sensor Control
+
+Centralized sensor configuration acting as single source of truth for all features. Includes the FAN Map observability card.
+
+- **Purpose:** Centralized sensor mapping and resolution for temperature, humidity, CO2
+- **Provides:** Entity resolver, area sensor support, fail-closed behavior, FAN Map card
+- **Documentation:** [Sensor Control](Sensor-Control), [FAN Map](FAN-Map)
+- **Configuration:** Enable feature, configure per-device sensor mappings and area sensors
+
+### Ramses Debugger
+
+Advanced debugging tools for RF protocol analysis and system troubleshooting.
 
 <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/TrafficAnalyser.png" width="128" /></a> <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/HALogExplorer.png" width="128" /></a> <a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/PacketLogExplorer.png" width="128" /></a>
 
-- Purpose:
-  - Advanced debugging tools for Ramses RF protocol analysis and troubleshooting.
-- Architecture:
-  - Event-driven backend with TrafficCollector for real-time monitoring.
-  - Log parsing providers with regex support.
-  - Unified message API aggregating multiple data sources.
-- Provides:
-  - **Traffic Analyzer**: Real-time monitoring of ramses_cc_message events with device pair filtering, verb/code filtering, and cross-referencing to log entries. Uses bounded ring buffers for performance.
-  - **Log Explorer**: Advanced search and context extraction from Home Assistant logs with traceback highlighting and configurable context windows.
-  - **Packet Log Explorer**: Deep packet-level analysis with parsed payload display and message normalization.
-  - **Unified Messages API**: Single WebSocket endpoint (`messages/get_messages`) that aggregates data from traffic buffer, packet logs, and HA logs with deduplication.
-- WebSocket Commands:
-  - `traffic/get_stats`, `traffic/reset_stats` - Real-time traffic aggregation
-  - `log/list_files`, `log/get_tail`, `log/search` - Log file exploration
-  - `messages/get_messages` - Unified message retrieval from multiple sources
-- Key Capabilities:
-  - Real-time traffic monitoring with bounded ring buffers
-  - Advanced log search with regex support and size limits
-  - Cross-filtering between traffic events and log entries
-  - Message normalization and deduplication
-  - Theme-adaptive UI with color-coded device identification and syntax highlighting
-- Configuration:
-  - Enable the feature in the Ramses Extras options flow.
-  - Configure its options (log file paths, buffer sizes, etc.).
-  - Create a dedicated Lovelace dashboard page.
-  - Add and configure the debugger cards.
-- Note:
-  - Works best with a dedicated dashboard page.
-  - No direct entities (debugging-focused feature with UI cards only).
+- **Purpose:** RF protocol analysis, traffic monitoring, log exploration
+- **Provides:** Traffic Analyzer, Log Explorer, Packet Log Explorer cards
+- **Documentation:** [Ramses Debugger](Ramses-Debugger)
+- **Configuration:** Enable feature, add debugger cards to dashboard
+- **Note:** No entities, UI-focused debugging feature
 
-## Hello World (developer example)
+## Development
 
-- Purpose:
-  - Template feature demonstrating complete Ramses Extras architecture.
-  - Reference implementation for keeping features small and readable.
-- Provides:
-  - Complete example showing all standard feature components:
-    - Automation logic (Python-based)
-    - Configuration management
-    - Entities (sensor, switch, number, binary_sensor)
-    - Services
-    - Platform implementations
-    - Lovelace card with editor
-    - WebSocket commands
-- Best Practices Demonstrated:
-  - **Single source of truth**: Define entity templates and metadata in `features/<feature_id>/const.py` via `FEATURE_DEFINITION`.
-  - **Prefer framework helpers**:
-    - Use `framework.helpers.platform.PlatformSetup` to avoid duplicating device iteration and entity creation patterns.
-    - Use `framework.helpers.device.core.find_ramses_device()` / `get_device_type()` for device type filtering.
-    - Use `framework.helpers.entity.core.EntityHelpers` to generate entity IDs from templates.
-  - **Keep entities thin**: Feature entities should mostly add feature-specific attributes/behavior; common state handling should live in framework base classes.
-  - **Avoid parallel config structures**: Do not introduce new ad-hoc `*_CONFIGS` / `*_CARD_CONFIG` registries outside `FEATURE_DEFINITION`.
-- Usage:
-  - Copy the `hello_world` folder to create new features.
-  - Refactor files to match your feature name.
-  - Prune what you don't need (the template exercises every layer).
-- Configuration:
-  - Enable it in the options flow when you want to use it for development.
+### Hello World (Developer Example)
 
-## Screenshots
+Template feature demonstrating complete Ramses Extras architecture for developers.
 
-For now, this page does not include screenshots.
+- **Purpose:** Reference implementation for creating new features
+- **Provides:** Complete example of all feature components
+- **Documentation:** [Hello World](Hello-World)
+- **Usage:** Copy template to create new features
+- **Best Practices:** Shows single source of truth, framework helpers, thin entities
+
+## Feature Selection
+
+When configuring Ramses Extras, you can enable these features per device:
+
+- **Humidity Control (Balance)** – For bathrooms, kitchens, moisture-prone areas
+- **CO2 Control** – For bedrooms, offices, occupied spaces
+- **Sensor Control** – Required for all other features (sensor mapping)
+- **HVAC Fan Card** – For UI control and monitoring
+- **Ramses Debugger** – For troubleshooting and development
+
+## Dependencies
+
+Some features depend on others:
+
+- **Sensor Control** → Required by Humidity Control, CO2 Control, HVAC Fan Card
+- **Default Feature** → Required by all features (always enabled)
+- **ramses_cc** → Required for RF communication and device discovery
+
+## Configuration Order
+
+Recommended setup sequence:
+
+1. Install and configure **ramses_cc** with bound REM
+2. Enable **Sensor Control** and configure sensor mappings
+3. Enable desired control features (Humidity/CO2 Control)
+4. Add **HVAC Fan Card** to dashboard for control
+5. Use **Ramses Debugger** if needed for troubleshooting
 
 Back to: [Home](Home)
 Prev: [Getting Started (Developers)](Getting-Started-Devs)
-Next: [Sensor Control](Sensor-Control)
+Next: [Default Feature](Default-Feature)

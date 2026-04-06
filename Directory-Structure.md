@@ -31,12 +31,18 @@ custom_components/ramses_extras/
 │   │       ├── number.py        # Feature number entities
 │   │       └── binary_sensor.py # Feature binary sensor entities
 │   │
-│   ├── sensor_control/          # Sensor source mapping feature
+│   ├── sensor_control/          # Sensor source mapping and zone configuration
 │   │   ├── __init__.py
 │   │   ├── const.py
 │   │   ├── config_flow.py       # Feature-specific config flow helper
 │   │   ├── resolver.py          # SensorControlResolver implementation
-│   │   └── device_types/        # Per-device-type config handlers
+│   │   ├── zones_yaml.py        # Zone configuration handling
+│   │   ├── device_types/        # Per-device-type config handlers
+│   │   └── www/                 # FAN Map web assets
+│   │       └── sensor_control/
+│   │           ├── fan-map.js
+│   │           ├── fan-map-editor.js
+│   │           └── translations/
 │   │
 │   ├── hvac_fan_card/           # HVAC fan card feature
 │   │   ├── __init__.py
@@ -48,19 +54,16 @@ custom_components/ramses_extras/
 │   │           ├── message-handlers.js
 │   │           └── translations/
 │   │
-│   ├── ramses_debugger/         # Advanced debugging tools feature
+│   ├── ramses_debugger/         # Debugging tools
 │   │   ├── __init__.py
 │   │   ├── const.py
-│   │   ├── traffic_collector.py  # Real-time traffic monitoring
-│   │   ├── log_providers.py      # Log file parsing and search
-│   │   ├── websocket_commands.py # Unified message API
-│   │   └── www/                  # Debugger web assets
+│   │   ├── traffic_collector.py # Real-time traffic analysis
+│   │   ├── websocket_commands.py# Debugger WebSocket APIs
+│   │   └── www/                 # Debugger UI cards
 │   │       └── ramses_debugger/
-│   │           ├── traffic-analyser.js
+│   │           ├── traffic-analyzer.js
 │   │           ├── log-explorer.js
-│   │           ├── packet-log-explorer.js
-│   │           ├── ramses-messages-viewer.js
-│   │           └── card-styles.js
+│   │           └── packet-log-explorer.js
 │   │
 │   ├── hello_world/             # Hello World template feature
 │   │   ├── __init__.py

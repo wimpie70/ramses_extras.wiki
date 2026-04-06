@@ -1,8 +1,19 @@
 # Overview
 
+## Disclaimer
+
+**Use of Ramses Extras is at your own risk.** This integration modifies ventilation system behavior and interacts with hardware devices. While extensively tested, users should:
+
+- Understand their ventilation system before enabling automation
+- Monitor system behavior after installation
+- Have a basic understanding of Home Assistant configuration
+- Keep device firmware updated
+
+The authors are not responsible for any damage to equipment, property, or health effects resulting from the use of this software.
+
 ## What is Ramses Extras?
 
-Ramses Extras is a **feature-centric** Home Assistant integration that extends the `ramses_cc` integration with additional entities, automation, and UI components.
+Ramses Extras is a **feature-centric** Home Assistant integration that extends the [`ramses_cc`](https://github.com/ramses-rf/ramses_cc) (or `Ramses RF`) integration with additional entities, automation, and UI components.
 
 The overall goal is to keep functionality modular:
 
@@ -34,12 +45,14 @@ The overall goal is to keep functionality modular:
 - HVAC Fan Card
   - Advanced Lovelace card for FAN monitoring/control.
   - Supports sticky manual override, control-mode badges, and clear manual-state indicators when automation is overridden.
-- Humidity Control
-  - Humidity-based automation and entities that publish demand to the shared fan-speed arbiter.
+- Humidity Control (Balance)
+  - Humidity-based automation comparing indoor/outdoor absolute humidity.
+  - Entities that publish demand to the shared fan-speed arbiter.
 - CO2 Control
   - CO2-based automation and entities that publish demand to the shared fan-speed arbiter.
 - Sensor Control
   - Central sensor mapping/override system for Humidity Control, CO2 Control, and HVAC Fan Card.
+  - Includes zone configuration for multi-room ventilation control with valve actuators.
 - Ramses Debugger
   - Debugging tools: traffic analyser, log explorer, packet log explorer.
 

@@ -5,7 +5,17 @@
 
 ## Features
 - [Feature Catalog](Feature-Catalog)
-- [Sensor Control](Sensor-Control)
+- [CO2 Control](CO2-Control)
+- [Humidity Control (Balance)](Humidity-Control)
+- [FAN Configuration (Sensor Control)](Sensor-Control)
+  - [FAN Map](FAN-Map)
+- [HVAC Fan Card](HVAC-Fan-Card)
+- [Ramses Debugger](Ramses-Debugger)
+- [Default Feature](Default-Feature)
+- [Hello World (Developer Example)](Hello-World)
+
+## Misc
+- [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
 
 ## Architecture
 - [System Architecture](System-Architecture)
@@ -18,6 +28,7 @@
 
 ## Reference
 - [Directory Structure](Directory-Structure)
+- [Configuration Export/Import](Configuration-Export-Import)
 - [Development Guide](Development-Guide)
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 - [API Reference](API-Reference)

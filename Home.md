@@ -1,11 +1,23 @@
 # <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />Ramses Extras Wiki
+Version 0.19.0
+
 - [Overview](Overview)
 - [Getting Started (Users)](Getting-Started-Users)
 - [Getting Started (Developers)](Getting-Started-Devs)
 
 ## Features
 - [Feature Catalog](Feature-Catalog)
-- [Sensor Control](Sensor-Control)
+- [CO2 Control](CO2-Control)
+- [Humidity Control (Balance)](Humidity-Control)
+- [FAN Configuration (Sensor Control)](Sensor-Control)
+  - [FAN Map](FAN-Map) - Observability and configuration card
+- [HVAC Fan Card](HVAC-Fan-Card)
+- [Ramses Debugger](Ramses-Debugger)
+- [Default Feature](Default-Feature)
+- [Hello World (Developer Example)](Hello-World)
+
+## Misc
+- [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
 
 ## Architecture
 - [System Architecture](System-Architecture)
@@ -18,6 +30,7 @@
 
 ## Reference
 - [Directory Structure](Directory-Structure)
+- [Configuration Export/Import](Configuration-Export-Import)
 - [Development Guide](Development-Guide)
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 - [API Reference](API-Reference)

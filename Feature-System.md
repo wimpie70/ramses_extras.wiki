@@ -16,6 +16,16 @@ The `hello_world` feature is intended as a template for new development.
 5. Registration: feature platforms are registered with Home Assistant.
 6. Operation: the feature runs independently (entities, services, automations, cards).
 
+## Available Features
+
+- **default** - Always enabled, provides shared functionality
+- **humidity_control** - Humidity-based ventilation with balance mode
+- **co2_control** - CO2-based ventilation for air quality
+- **sensor_control** - Central sensor mapping, resolution, and zone configuration
+- **hvac_fan_card** - Advanced control interface card
+- **ramses_debugger** - Debugging tools and traffic analysis
+- **hello_world** - Developer template/example feature
+
 ## Feature structure pattern
 
 ### Feature metadata: `FEATURE_DEFINITION`

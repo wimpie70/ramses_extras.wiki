@@ -1,0 +1,233 @@
+# Humidity Control (Balance)
+
+Automatic ventilation based on humidity levels and spikes.
+
+## Overview
+
+Humidity Control monitors humidity conditions and automatically increases fan speed when needed to prevent condensation, mold, and maintain air quality. It uses both **balance mode** (comparing indoor/outdoor absolute humidity) and **spike detection** for area-specific moisture events.
+
+**Key principle:** The system compares indoor and outdoor absolute humidity to ensure that extra ventilation really makes sense - it won't ventilate with humid outdoor air when trying to reduce indoor humidity.
+
+## How It Works
+
+### Balance Mode
+
+The system compares **absolute humidity** (g/m³) between indoor and outdoor air:
+
+- **Indoor absolute humidity** – Calculated from indoor temperature and humidity
+- **Outdoor absolute humidity** – Calculated from outdoor temperature and humidity  
+- **Ventilation decision** – Fan runs when indoor exceeds outdoor by the activation threshold
+
+**Why this matters:** Traditional humidity control might ventilate even when outdoor air is more humid than indoor air, making the problem worse. By comparing absolute humidity values, the system ensures ventilation only happens when it will actually help reduce indoor humidity levels.
+
+**Example comparison:**
+```
+Scenario 1: Ventilation makes sense
+- Indoor: 20°C, 60% RH → 10.4 g/m³ absolute humidity
+- Outdoor: 15°C, 40% RH → 5.1 g/m³ absolute humidity
+- Decision: VENTILATE (outdoor air is drier)
+
+Scenario 2: Ventilation would be counterproductive  
+- Indoor: 20°C, 60% RH → 10.4 g/m³ absolute humidity
+- Outdoor: 25°C, 80% RH → 15.5 g/m³ absolute humidity
+- Decision: DON'T VENTILATE (outdoor air is more humid)
+```
+
+### Area Spike Detection
+
+The system detects **humidity spikes** in specific areas – sudden increases indicating activities like showering:
+
+```
+Bathroom area sensor:  55%  →  Normal
+During shower:          85%  →  SPIKE DETECTED
+                          ↓
+                   Fan speed increases
+                          ↓
+              Humidity returns to normal
+```
+
+Spike detection uses:
+- **Rise threshold** – Percentage increase to trigger (default 10%)
+- **Window minutes** – Time window to evaluate the spike (default 5 min)
+- **Area sensors** – Configured in Sensor Control with spike detection enabled
+
+## Configuration
+
+### Prerequisites
+
+1. Configure **Sensor Control** first:
+   - Set up indoor temperature and humidity sensors
+   - Set up outdoor temperature and humidity sensors
+   - Configure area sensors with spike detection enabled
+
+2. Enable **Humidity Control** feature for your FAN device
+
+### Settings
+
+The feature provides these configurable entities:
+
+| Entity | Type | Purpose | Default |
+|--------|------|---------|---------|
+| `switch.dehumidify_{device_id}` | Switch | Enable/disable humidity control | Off |
+| `number.relative_humidity_minimum_{device_id}` | Number | Minimum humidity threshold | 40% |
+| `number.relative_humidity_maximum_{device_id}` | Number | Maximum humidity threshold | 60% |
+| `number.absolute_humidity_offset_{device_id}` | Number | Offset for calculations | 0.4 g/m³ |
+| `binary_sensor.dehumidifying_active_{device_id}` | Binary Sensor | Shows when active | — |
+
+### Area Sensor Configuration
+
+Configure area sensors in Sensor Control for spike detection:
+
+```yaml
+area_sensors:
+  - area_id: bathroom
+    temperature_entity: sensor.bathroom_temp
+    humidity_entity: sensor.bathroom_humidity
+    spike_rise_percent: 15  # Trigger at 15% rise
+    spike_window_minutes: 5  # Check over 5 minutes
+    enabled: true
+```
+
+### Example Scenario
+
+```
+1. Shower starts → Bathroom area humidity rises rapidly
+        ↓
+2. Area spike detected (>15% increase in 5 min window)
+        ↓
+3. Humidity Control enters spike_boost mode
+        ↓
+4. Fan speed increases via fan-speed arbiter
+        ↓
+5. Zone valve opens (if zones configured)
+        ↓
+6. Shower ends → Humidity gradually drops
+        ↓
+7. Fan returns to normal after cooldown
+```
+
+## Integration with Zones
+
+When zones are configured:
+
+- The **triggering zone** (from area sensor mapping) opens to maximum position
+- Other zones maintain balanced airflow
+- Fan speed increases based on the humidity demand
+- Zone demand is registered through the zone demand registry
+
+## Entities
+
+Humidity Control creates these entities:
+
+| Entity | Type | Purpose |
+|--------|------|---------|
+| `switch.dehumidify_{device_id}` | Switch | Enable/disable humidity control |
+| `number.relative_humidity_minimum_{device_id}` | Number | Minimum humidity threshold |
+| `number.relative_humidity_maximum_{device_id}` | Number | Maximum humidity threshold |
+| `number.absolute_humidity_offset_{device_id}` | Number | Offset for calculations |
+| `binary_sensor.dehumidifying_active_{device_id}` | Binary Sensor | Shows when dehumidification is active |
+
+**Provided by Default Feature:**
+| Entity | Type | Purpose |
+|--------|------|---------|
+| `sensor.indoor_absolute_humidity_{device_id}` | Sensor | Calculated indoor absolute humidity |
+| `sensor.outdoor_absolute_humidity_{device_id}` | Sensor | Calculated outdoor absolute humidity |
+
+## Services
+
+The feature provides internal services (not exposed to HA):
+
+- `async_activate_dehumidification` – Turn on dehumidification
+- `async_deactivate_dehumidification` – Turn off dehumidification
+- `async_set_min_humidity` – Set minimum threshold
+- `async_set_max_humidity` – Set maximum threshold
+- `async_set_offset` – Set humidity offset
+- `async_get_status` – Get current status
+
+These are used internally by the automation logic.
+
+## Best Practices
+
+### Sensor Placement
+
+- Place humidity sensors near expected moisture sources
+- Avoid direct airflow from ventilation ducts
+- Ensure outdoor sensor is shielded from rain
+
+### Threshold Tuning
+
+- Start with default thresholds
+- Adjust based on your home's characteristics:
+  - Older homes with poorer insulation → Lower thresholds
+  - Well-ventilated modern homes → Higher thresholds
+  - Very humid climates → Higher thresholds
+
+### Seasonal Adjustments
+
+- Summer: Outdoor humidity often high; system may ventilate less
+- Winter: Large indoor/outdoor differences; ventilation more aggressive
+- Consider automating threshold changes by season
+
+## Troubleshooting
+
+### "Humidity spikes not detected"
+
+Check:
+- Area sensors are configured in Sensor Control
+- Spike detection is enabled for the area
+- `spike_rise_percent` and `spike_window_minutes` are set appropriately
+- Sensor update frequency is sufficient
+
+### "Fan doesn't increase during spike"
+
+Check:
+- `switch.dehumidify_{device_id}` is enabled
+- Fan control mode is not manual_override
+- CO2 Control is not currently active (has higher priority)
+- Check `binary_sensor.dehumidifying_active_{device_id}` state
+
+### "Constant spike mode"
+
+Check:
+- Area sensor may be stuck or reporting incorrect values
+- Spike window may be too long
+- Consider adjusting `spike_rise_percent` threshold
+
+### "Balance mode not working"
+
+Check:
+- Indoor and outdoor sensors are configured
+- Absolute humidity sensors are available
+- Check activation/deactivation thresholds in configuration
+
+## Device Native Logic vs Ramses Extras
+
+**Important**: FAN devices often have their own built-in humidity control logic. Ramses Extras aims to improve upon this with more sophisticated balance mode that compares indoor and outdoor absolute humidity to ensure ventilation actually makes sense.
+
+However, the device's native humidity logic remains as a **fallback**:
+- When Ramses Extras is active and online, it takes priority
+- If your network goes down or Ramses Extras becomes unavailable, the FAN device will fall back to its own built-in humidity control
+- This ensures basic moisture protection continues even if Home Assistant or network issues occur
+
+This dual-layer approach provides the best of both worlds: enhanced automation with balance mode when available, and reliable fallback protection when not.
+
+## Comparison with CO2 Control
+
+| Aspect | Humidity Control | CO2 Control |
+|--------|-----------------|-------------|
+| **Trigger** | Balance mode & area spikes | CO2 thresholds |
+| **Priority** | Medium | High |
+| **Use case** | Bathrooms, kitchens | Bedrooms, offices |
+| **Response** | Spike_boost & balance modes | Threshold-based |
+| **Both active** | Higher fan speed wins | CO2 wins if conflict |
+
+## Control Modes
+
+The automation uses these control modes:
+
+- **idle** – No humidity control active
+- **balance** – Balancing indoor/outdoor absolute humidity
+- **spike_boost** – Responding to area humidity spike
+- **manual** – Dehumidification switch manually turned on
+
+Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Sensor Control](Sensor-Control)
