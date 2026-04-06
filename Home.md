@@ -33,7 +33,6 @@ Version 0.19.0
 
 ## Reference
 - [Directory Structure](Directory-Structure)
-- [Configuration Export/Import](Configuration-Export-Import)
 - [Development Guide](Development-Guide)
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting)
 - [API Reference](API-Reference)

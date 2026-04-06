@@ -216,7 +216,7 @@ Reset with:
 ## Related Documentation
 
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting) – General troubleshooting guide
-- [Configuration Export/Import](Configuration-Export-Import) – YAML export details
+- [Advanced Settings](Advanced-Settings) – Configuration export/import and debug settings
 - [FAN Configuration](Sensor-Control) – Configuration reference
 
 Back to: [Home](Home) | Prev: [HVAC Fan Card](HVAC-Fan-Card) | Next: [Hello World](Hello-World)

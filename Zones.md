@@ -373,4 +373,4 @@ Planned zone improvements:
 - **Learned weighting** – Optimize airflow based on actual performance
 - **Zone scheduling** – Different behavior at different times of day
 
-Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Configuration Export/Import](Configuration-Export-Import)
+Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Advanced Settings](Advanced-Settings)
