@@ -230,4 +230,4 @@ The automation uses these control modes:
 - **spike_boost** – Responding to area humidity spike
 - **manual** – Dehumidification switch manually turned on
 
-Back to: [Home](Home) | Prev: [Fan Control](Fan-Control) | Next: [Sensor Control](Sensor-Control)
+Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Sensor Control](Sensor-Control)

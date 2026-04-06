@@ -16,6 +16,7 @@
 
 ## Misc
 - [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
+- [Fan Control](Fan-Control)
 
 ## Architecture
 - [System Architecture](System-Architecture)
