@@ -91,6 +91,57 @@ Example values:
 > 
 > **Always set `min_position` to at least 10-15%** to ensure minimal airflow and protect your FAN.
 
+## Valve Homing Configuration
+
+For custom valves (paired_valves type), you can configure advanced homing behavior via `extra_config` in the UI or YAML:
+
+### Available Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `home_mode` | string | `always` | When to home: `always` (every demand change), `on_demand` (only when needed), `never` |
+| `home_position` | int | 0 | Position to home to (0-100%) |
+| `home_tolerance` | int | 2 | Tolerance in % for considering valve "at position" |
+| `home_timeout_s` | float | 90 | Maximum seconds to wait for home operation |
+| `home_poll_s` | float | 0.5 | Seconds between position checks during homing |
+| `home_interval_s` | float | 0 | Seconds to wait between home and set operations |
+| `invert_logic` | bool | false | Invert valve position logic (0=100%, 100%=0%) |
+
+### Example Configuration
+
+```yaml
+zones:
+  FANs:
+    "32:153289":
+      - zone_id: "bedroom"
+        type: "paired_valves"
+        enabled: true
+        inlet_valve_entity: "cover.bedroom_inlet"
+        outlet_valve_entity: "cover.bedroom_outlet"
+        min_position: 10
+        max_position: 100
+        extra_config:
+          home_mode: "always"
+          home_position: 0
+          home_tolerance: 2
+          home_timeout_s: 90
+          home_poll_s: 0.5
+          invert_logic: false
+```
+
+### Home Modes Explained
+
+- **always**: Valve homes to `home_position` before every demand change (safest, ensures known starting point)
+- **on_demand**: Only homes when valve needs to move significantly (based on `home_tolerance`)
+- **never**: Skip homing entirely (fastest but may drift over time)
+
+### Use Cases
+
+- **Shelly 2PM Gen3 valves**: Use `home_mode: always` for reliable position tracking
+- **Faster response**: Use `on_demand` with `home_tolerance: 5` to skip homing for small adjustments
+- **Testing/debugging**: Use `never` temporarily to isolate valve behavior
+- **Inverted valves**: Set `invert_logic: true` if your valve reports 0% when fully open
+
 ## Configuration
 
 ### Setting Up Zones
