@@ -1,5 +1,5 @@
 # <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />Ramses Extras Wiki
-Version 0.19.0
+Version 0.19.2
 
 - [Overview](Overview)
 - [Getting Started (Users)](Getting-Started-Users)
@@ -13,6 +13,7 @@ Version 0.19.0
   - [FAN Map](FAN-Map) - Observability and configuration card
 - [HVAC Fan Card](HVAC-Fan-Card)
 - [Ramses Debugger](Ramses-Debugger)
+- [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
 - [Default Feature](Default-Feature)
 - [Hello World (Developer Example)](Hello-World)
 

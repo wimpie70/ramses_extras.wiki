@@ -69,6 +69,18 @@ Advanced debugging tools for RF protocol analysis and system troubleshooting.
 
 ## Development
 
+### Device Simulator
+
+Simulates RAMSES devices at the communication endpoint for testing without physical RF hardware.
+
+<a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/device_simulator_card.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/device_simulator_card.png" width="128" /></a>
+
+- **Purpose:** Test ramses_cc integration without real hardware, replay traffic scenarios, debug protocol exchanges
+- **Provides:** Simulated device responses, scenario playback, device tab UI, message logging
+- **Documentation:** [Device Simulator](Device-Simulator)
+- **Configuration:** Enable feature, configure MQTT endpoint, load device profiles
+- **⚠️ Important:** Use only on dedicated system or container — can interfere with real RF traffic
+
 ### Hello World (Developer Example)
 
 Template feature demonstrating complete Ramses Extras architecture for developers.

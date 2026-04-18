@@ -11,6 +11,7 @@
   - [FAN Map](FAN-Map)
 - [HVAC Fan Card](HVAC-Fan-Card)
 - [Ramses Debugger](Ramses-Debugger)
+- [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
 - [Default Feature](Default-Feature)
 - [Hello World (Developer Example)](Hello-World)
 
