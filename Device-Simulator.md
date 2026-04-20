@@ -28,17 +28,19 @@ The simulator operates at the communication endpoint level:
 Orchestrates simulated device behavior:
 - **Periodic Emitters**: Autonomous I-frame bursts for device discovery ✅
 - **Response Engine**: RQ→RP auto-response based on device database ✅
-- **Scenario Playback**: [WIP] Pre-recorded traffic scenarios for regression testing (stub implementation)
+- **Device Playback**: ✅ Replay captured conversations with auto-activation and emitter control
 - **Device Unavailability**: Simulates devices going offline/coming back online ✅
+- **HVAC Device Loss**: Simulates HVAC controller failure ✅
 
 ### Device Database
-[WIP] Stores simulated device profiles (scaffolding largely implemented, data curation ongoing):
+Stores simulated device profiles (database structure implemented, data curation ongoing):
 - **Response Templates**: Parameter values and response patterns per device type
 - **Periodic Emissions**: I-frame payloads for autonomous device behavior
 - **Hardware Variants**: Different device personalities
+- **Conversations**: Multi-device exchange blocks for playback
 
 ### Communication Endpoint
-- **MqttEndpoint**: MQTT-based communication with ramses_esp ✅
+- **MqttEndpoint**: MQTT-based communication with ramses_rf/ramses_cc ✅
 - **SerialEndpoint**: [WIP] Direct serial communication (for HGI80 testing) — not yet implemented
 
 ## Use Cases
@@ -122,6 +124,7 @@ device_simulator:
 
 ### Built-in Scenarios
 
+- **Device Playback**: Replay captured conversations ✅ (see [Device Playback](#device-playback) below)
 - **Discovery Test**: [WIP] Simulates device discovery flow (stub implementation)
 - **Flooding Test**: [WIP] Tests system under high message load (stub implementation)
 - **Timeout Test**: [WIP] Simulates delayed/missing responses (stub implementation)
@@ -129,6 +132,269 @@ device_simulator:
 - **Rotate Log Files**: [WIP] Simulate log rotation scenarios (crashes, device loss) from user reports
 - **Device Unavailability**: Simulates devices going offline ✅
 - **HVAC Device Loss**: Simulates HVAC controller failure ✅
+
+## Device Playback
+
+The Device Playback scenario allows you to replay captured RAMSES protocol conversations for testing and debugging.
+
+### How It Works
+
+When you start a device playback:
+
+1. **Conversation Loading**: The simulator loads the conversation (either from the device database or from pasted log content)
+2. **Device Mapping**: Peer slugs (e.g., "FAN", "REM") are mapped to device IDs (e.g., "32:150000", "37:170000")
+3. **Auto-Activation**: Devices from the device_map are automatically activated in the simulator (controlled by `auto_activate_devices` parameter)
+4. **Emitter Control**: Periodic emitter tasks can be started or suppressed (controlled by `auto_start_emitter` parameter)
+5. **Playback**: Conversation frames are sent with original timing (or modified by speed/delay settings)
+6. **Response Handling**: Depending on settings, responses can come from the recorded conversation or from the auto-answer engine
+
+### Key Settings
+
+#### auto-answer Toggle
+
+When enabled, the simulator automatically responds to RQ (request) frames using the device database. This is the primary response mechanism for playback scenarios.
+
+- **Enabled**: Simulator responds to RQ frames with RP frames from the device database
+- **Disabled**: Simulator does not respond to RQ frames (useful for testing timeout behavior)
+
+#### skip_answers Parameter
+
+When starting a playback with `skip_answers=true` (or checking the "Skip recorded answers" checkbox in the UI):
+
+- The simulator **skips** recorded RP frames from the conversation
+- Instead, it relies on the **auto-answer** toggle to generate responses dynamically
+- This allows you to test the simulator's response engine with real RQ frames while using device database payloads for responses
+
+**Use case**: You have a captured log of RQ frames, but you want to test if the simulator's auto-answer can respond correctly using its device database.
+
+#### answer_unknown_devices Toggle
+
+When enabled, the simulator will respond to RQ frames for devices that are **not** in its active device list.
+
+- The device type is inferred from the device ID prefix using the device database (e.g., `32:` → FAN, `37:` → FAN)
+- This is useful for playback scenarios where devices are discovered dynamically
+- If device type inference fails, the simulator will not respond to the RQ frame
+
+**Use case**: You're playing back a conversation where a device appears that wasn't pre-activated. With this toggle enabled, the simulator can still respond to RQ frames for that device.
+
+#### auto_activate_devices Parameter
+
+Controls whether devices from the device_map are automatically activated before playback starts.
+
+- **true (default)**: Devices are automatically activated
+- **false**: Devices must be manually activated via the Devices tab before playback
+
+**Device activation flow**:
+1. For each device in the device_map that is not already active
+2. Device type is inferred from device ID prefix
+3. Device is activated via `async_activate_device`
+4. The device can now respond to RQ frames via auto-answer
+
+#### auto_start_emitter Parameter
+
+Controls whether the periodic emitter task is started for auto-activated devices.
+
+- **false (default)**: Devices are activated **without** starting their periodic emitter (no autonomous I messages)
+- **true**: Devices are activated **with** their periodic emitter started (autonomous I messages begin)
+
+**Use case**: You want to test RQ→RP responses without background autonomous emissions interfering. Set `auto_start_emitter=false`.
+
+### Example Workflow
+
+**Scenario**: Test if the simulator can respond to a fan info request using its device database.
+
+1. Import the conversation log (or select from device database)
+2. Enable `auto-answer` toggle
+3. Enable `answer_unknown_devices` toggle
+4. Check "Skip recorded answers" (skip_answers=true)
+5. Set `auto_activate_devices=true` (default)
+6. Set `auto_start_emitter=false` (default)
+7. Start playback
+
+**What happens**:
+- REM device sends RQ to FAN device
+- FAN device is auto-activated
+- Simulator's auto-answer responds to the RQ using device database payload
+- No autonomous emissions from REM or FAN (emitter not started)
+
+### Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `conversation` | string | required | Conversation ID to play |
+| `log_content` | string | null | Pasted ramses.log content to import and play |
+| `name` | string | "imported_log" | Name for imported log |
+| `save_yaml` | boolean | true | Persist imported conversation to YAML |
+| `device_map` | dict | auto-inferred | Map peer slugs to device IDs |
+| `speed` | float | null | Playback speed multiplier |
+| `loops` | int | 1 | Number of repetitions |
+| `inter_message_delay` | float | null | Fixed delay between messages |
+| `skip_answers` | boolean | false | Skip recorded RP frames, use auto-answer |
+| `auto_activate_devices` | boolean | true | Auto-activate devices from device_map |
+| `auto_start_emitter` | boolean | false | Start periodic emitter for devices |
+
+## Device Database
+
+The Device Database stores simulated device profiles, response templates, and conversation scenarios. It is built from real RAMSES protocol captures and can be extended with user-submitted logs.
+
+### Database Structure
+
+```
+device_db/
+  heat/
+    CTL.yaml    # Evohome controller + variants
+    TRV.yaml    # HR91/HR92 radiator valve
+    OTB.yaml    # R8810A/R8820 OpenTherm bridge
+  hvac/
+    FAN.yaml    # CVE-RF, VMD, VMC, PIV variants
+    CO2.yaml    # VMS-12C39, VMS-17C01, etc.
+    REM.yaml    # VMN-15LF01, VMI-15MC01, etc.
+    HUM.yaml    # VMS-23HB33, VMS-17HB01
+    RFS.yaml    # CCU-12T20 spIDer gateway
+  conversations/
+    fan+rem.yaml      # speed change, boost, etc.
+    fan+co2.yaml      # DCV reaction
+    fan+rfs.yaml      # RFS discovery sequence
+    imported/         # User-imported conversations
+```
+
+### Adding Messages from Logs
+
+You can extend the device database with real protocol captures from user reports, forum posts, or your own testing.
+
+#### Method 1: UI Import (for Conversations)
+
+1. Navigate to the Device Simulator card in HA
+2. Go to the "Scenarios" tab
+3. Find the "Conversation Playback" section
+4. Paste your ramses.log content into the import field
+5. Enter a name for the conversation
+6. Check "Save to database" to persist it
+7. Click "Import" to parse and save
+
+The conversation will be saved to `device_db/conversations/imported/<name>.yaml` and can be replayed like any built-in conversation.
+
+#### Method 2: Service Call (for Conversations)
+
+```yaml
+service: device_simulator_import_user_log
+data:
+  name: "fan_speed_change_forum_post_123"
+  log_content: |
+    2024-01-15 12:34:56.789 082 I 37:170000 --:------ 31DA 007FFF...
+    2024-01-15 12:34:57.123 082 I 32:150000 --:------ 31DA 007FFF...
+  save_yaml: true
+```
+
+#### Method 3: Offline Database Build (for Auto-Answer)
+
+For adding payloads to the auto-answer response database, use the offline build script:
+
+```bash
+cd /home/willem/dev/ramses_extras
+source ~/venvs/extras/bin/activate
+python custom_components/ramses_extras/features/device_simulator/scripts/build_device_db.py
+```
+
+This script:
+- Reads ramses_rf source code for schema definitions
+- Mines regression test packets for example payloads
+- Generates YAML device type files with response templates
+- Computes intervals for periodic emissions
+
+#### Method 4: Audit and Enrich (for Both)
+
+The audit tool validates and enriches the database with real log data:
+
+```bash
+cd /home/willem/dev/ramses_extras
+source ~/venvs/extras/bin/activate
+
+# Extract payloads from log files and update DB
+python custom_components/ramses_extras/features/device_simulator/tools/audit_device_db.py \
+    --extract-from-logs ~/docker_files/hass/config/ramses_log
+
+# Audit specific device
+python custom_components/ramses_extras/features/device_simulator/tools/audit_device_db.py \
+    --device FAN
+
+# Apply LLM-assisted annotation
+python custom_components/ramses_extras/features/device_simulator/tools/audit_device_db.py \
+    --llm-audit custom_components/ramses_extras/features/device_simulator/tools/audit_all.yaml
+
+# Apply audit results back to DB
+python custom_components/ramses_extras/features/device_simulator/tools/audit_device_db.py \
+    --apply-audit custom_components/ramses_extras/features/device_simulator/tools/audit_all.yaml
+```
+
+### Log Import Formats
+
+The parser accepts two formats interchangeably:
+
+**Classic ramses.log**:
+```
+2024-01-01 12:00:00.123 082 I 20:123456 --:------ 31DA 0001020304
+```
+
+**Tab-separated dumps** (HA packet-log exports):
+```
+2026-04-18T18:51:46.915588	RP	2349	01:150000	18:000730	013 0807C000FFFFFFFFFFFFFFFFFF
+```
+
+### Database Content Types
+
+#### 1. Autonomous Emissions
+Periodic I-frame messages that devices send without being asked:
+- Code (e.g., `31DA` for HVAC state)
+- Verb (always `I`)
+- Trigger type (periodic)
+- Interval (seconds between emissions)
+- Example payloads (hex strings)
+
+#### 2. Responses
+1:1 reactions to incoming RQ or W frames:
+- Code (e.g., `31DA`)
+- RQ verb (request type)
+- RP verb (response type)
+- Delay (ms to wait before responding)
+- Example payloads
+
+#### 3. Conversations
+Multi-device exchange blocks:
+- Peers (device types involved)
+- Frames with relative timestamps
+- Source/destination/device code/payload per frame
+- Scheme (payload variant, e.g., itho/orcon)
+
+### Auditing the Database
+
+The audit tool helps validate and enrich the database:
+
+**Modes**:
+- `--audit`: Parse all DB payloads, write audit file
+- `--device FAN`: Audit single device
+- `--extract-from-logs`: Mine log files for real payloads
+- `--llm-audit`: Use LLM to classify and annotate
+- `--apply-audit`: Apply audit results back to DB YAMLs
+
+**Audit file structure**:
+```yaml
+# audit_fan.yaml
+device_type: FAN
+domain: hvac
+entries:
+  - code: "31DA"
+    verb: "I"
+    payload: "007FFF007FFF00EFFF..."
+    audit: "Y"  # Y=keep, N=remove, Remark=needs review
+    notes: "Valid payload, matches schema"
+```
+
+**Best practices**:
+- Run `--extract-from-logs` after capturing new device traffic
+- Review audit file manually before `--apply-audit`
+- Use `--llm-audit` for initial classification, then human review
+- Commit audit YAMLs to version control for traceability
 
 ### Custom Scenarios
 
@@ -156,8 +422,11 @@ The Device Simulator includes a Lovelace card for real-time monitoring:
 ### Features
 - **Message Log**: View RQ/RP/I/W frames in chronological order ✅
 - **Device Status**: See active simulated devices ✅
-- **Scenario Control**: Start/stop scenarios [WIP] (some scenarios are stub implementations)
+- **Scenario Control**: Start/stop scenarios ✅ (Device Playback, Device Unavailability, HVAC Device Loss implemented; others are stubs)
 - **Parameter Inspection**: View decoded parameter values ✅
+- **Profile Management**: Load and switch device profiles ✅
+- **Auto-Answer Toggle**: Enable/disable automatic RQ→RP responses ✅
+- **Answer Unknown Devices Toggle**: Enable/disable responses for devices not in active list ✅
 
 ### Message Log Columns
 - **Time**: Timestamp with millisecond precision
@@ -290,30 +559,43 @@ The order of RQ/RP messages in the log may appear incorrect. This can be due to 
 
 ### Building Device Database
 
-[WIP] Build response templates from ramses_rf regression test packets:
+Build response templates from ramses_rf regression test packets:
 
 ```bash
 cd /home/willem/dev/ramses_extras
+source ~/venvs/extras/bin/activate
 make build-device-db
 ```
 
-Note: The database scaffolding is largely implemented, but data curation (validating and expanding payload coverage) is ongoing.
+Note: The database scaffolding is implemented, but data curation (validating and expanding payload coverage) is ongoing. Use the audit tools (see [Device Database](#device-database)) to enrich the database with real log data.
 
 ### Adding New Scenarios
 
-[WIP] Create scenario files in `custom_components/ramses_extras/features/device_simulator/scenarios/` (infrastructure exists, scenario implementation is ongoing):
+Create scenario files in `custom_components/ramses_extras/features/device_simulator/scenarios/` (infrastructure exists, scenario implementation is ongoing):
+
 ```python
 # my_scenario.py
 from .base import ScenarioDefinition, ScenarioResult
 
-class MyScenario(ScenarioDefinition):
-    name = "My Scenario"
-    description = "Test specific behavior"
+async def run(context: ScenarioContext, params: dict[str, Any]) -> ScenarioResult:
+    """Execute the scenario."""
+    # Scenario logic here
+    return ScenarioResult(
+        scenario_id="my_scenario",
+        success=True,
+        details={"message": "Completed successfully"}
+    )
 
-    async def execute(self, context: ScenarioContext) -> ScenarioResult:
-        # Scenario logic here
-        pass
+SCENARIO_DEFINITION = ScenarioDefinition(
+    scenario_id="my_scenario",
+    label="My Scenario",
+    toggleable=False,
+    description="Test specific behavior",
+    run=run,
+)
 ```
+
+Scenarios are automatically discovered and registered by the framework.
 
 ## Related Features
 
