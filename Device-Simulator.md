@@ -567,6 +567,32 @@ If you see interference:
 - **Device Database Coverage**: Limited to profiles in device database
 - **Serial Mode**: Requires physical serial connection or loopback
 - **Real-Time Constraints**: Timing accuracy depends on system load
+- **MQTT Mode vs Real RF Behavior**: Binding handshakes (1FC9/3150) cannot be simulated in MQTT mode
+
+### MQTT Mode vs Real RF Behavior
+
+In real RAMSES RF systems, devices communicate directly via radio:
+- Binding frames (e.g., 1FC9/3150) are sent directly between devices (CTL → TRV)
+- The HGI (Home Gateway Interface) sees these frames because it listens to all RF traffic
+- No routing through the gateway is required
+
+In the simulator's MQTT mode:
+- Binding frames (1FC9/3150) are rejected by ramses_rf as "Invalid address set" even when routed via HGI
+- Direct device-to-device I-frames bypass the gateway and are rejected
+- This is a fundamental limitation of the MQTT-based simulation
+
+**Implications for testing:**
+- Binding handshake frames should be omitted from conversation YAMLs in MQTT mode
+- Devices will still be discovered via regular discovery frames (RQ/RP)
+- Binding relationships won't be established automatically
+- If binding is required for testing, it must be configured manually or via other means
+- This limitation affects testing of features that depend on binding relationships (e.g., fan control with bound REM)
+
+**Future improvements:**
+- The simulator could be enhanced to handle direct device-to-device I-frames correctly
+- ramses_rf would need to accept direct device-to-device frames via MQTT
+- This would require proper addressing logic and frame forwarding in the simulator
+- Alternatively, a serial-based simulation mode could better replicate real RF behavior
 
 ## Known Issues
 
