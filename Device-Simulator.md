@@ -133,6 +133,43 @@ device_simulator:
 - **Device Unavailability**: Simulates devices going offline ✅
 - **HVAC Device Loss**: Simulates HVAC controller failure ✅
 
+### Discovery Conversations
+
+Discovery conversations allow you to simulate the device discovery process for heat or HVAC device types.
+
+#### Running Heat Discovery
+
+**Workflow:**
+1. Load the system with `fresh_start_allow_unknown_devices` (all options selected in ramses_cc)
+2. Run the `heat_discover_all` conversation
+
+**Steps:**
+1. Navigate to the Device Simulator card in HA
+2. Go to the "Scenarios" tab
+3. Find the "Conversation Playback" section
+4. Select the `heat_discover_all` conversation
+5. Enable the following settings:
+   - `auto-answer`: enabled (to respond to discovery RQ frames)
+   - `answer_unknown_devices`: enabled (to respond to devices not pre-activated)
+   - `skip_answers`: disabled (use recorded responses from the conversation)
+   - `auto_activate_devices`: enabled (default)
+   - `auto_start_emitter`: disabled (default, to avoid interference)
+6. Start playback
+
+**What happens:**
+- The conversation sends discovery RQ frames to all heat device types (CTL, TRV, DHW, THM, etc.)
+- Devices are auto-activated as they appear in the conversation
+- The simulator responds with discovery payloads from the device database
+- Devices are discovered by ramses_cc
+
+**Expected warnings during discovery:**
+- `Unexpected verb/code for src (X) to Tx` - Expected during discovery; these are discovery responses that the dispatcher doesn't normally expect during steady-state operation
+- `expecting len 12, got: 7` for JST 3EF1 - Expected; we use 7-byte payloads from regression logs instead of padding (which causes "Bad frame" errors)
+
+#### Running HVAC Discovery
+
+Similar workflow using the `hvac_discover_all` conversation for HVAC device types (FAN, REM, CO2, etc.).
+
 ## Device Playback
 
 The Device Playback scenario allows you to replay captured RAMSES protocol conversations for testing and debugging.
