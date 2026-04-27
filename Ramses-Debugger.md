@@ -27,6 +27,7 @@ Browse and search Home Assistant log files:
 - **Tail viewing** – View recent log entries
 - **Search functionality** – Find specific patterns or errors
 - **Context extraction** – Get relevant log sections for troubleshooting
+- **Log upload** – Upload new log files to the ramses logs folder for processing and database inclusion
 
 ### 3. Ramses Packet Log Explorer
 
@@ -106,6 +107,13 @@ Or add via UI:
 2. Search for device IDs or error messages
 3. Use tail view to see recent activity
 4. Filter by log level or time range
+
+### "I have a new log file to analyze"
+
+1. Upload your log file to the **ramses logs folder**
+2. The file will be automatically processed and included in the database
+3. Once processed, the log file will appear in the **Ramses Log Explorer** file listing
+4. You can then search, tail, and analyze the uploaded log using the standard log explorer features
 
 ### "What packets were exchanged?"
 
