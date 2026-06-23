@@ -7,6 +7,7 @@
 - [Feature Catalog](Feature-Catalog)
 - [CO2 Control](CO2-Control)
 - [Humidity Control (Balance)](Humidity-Control)
+- [Temp Control (Bypass)](Temp-Control)
 - [FAN Configuration (Sensor Control)](Sensor-Control)
   - [FAN Map](FAN-Map)
 - [HVAC Fan Card](HVAC-Fan-Card)

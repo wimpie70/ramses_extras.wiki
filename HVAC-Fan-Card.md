@@ -7,12 +7,12 @@ The main control interface for your ventilation system.
 The HVAC Fan Card is a custom Lovelace card that provides comprehensive control over your FAN device. It displays real-time data from 31DA messages and offers:
 
 - **Manual control** – Adjust fan speed directly
-- **Automation status** – See Humidity Control, CO2 Control activity
+- **Automation status** – See Humidity Control, CO2 Control, Temp Control activity
 - **Zone monitoring** – View zone states and demands
 - **Control mode** – Switch between Manual, Extras Auto, and Unit Auto modes
 - **Parameter editing** – Edit 2411 parameters in settings mode
 
-The layout will adapt if features are enabled or disabled like **humidity control** or **CO2 control**.
+The layout will adapt if features are enabled or disabled like **humidity control**, **CO2 control**, or **temp control**.
 
 ## Adding the Card
 
@@ -102,6 +102,14 @@ Based on `binary_sensor.transport_state_{device_id}` entity
 **When CO2 Control triggers:**
 - Similar to Humidity Control but with higher priority
 - If both are active, CO2 wins (safety priority)
+
+**When Temp Control triggers:**
+- The card shows a "Temp control" button in the bypass row
+- A status indicator (top-right) shows: Off / On / Cooling / Heating retention
+- During cooling: bypass opens, fan speed increases (coordinated via arbiter)
+- During heating retention: bypass closes to retain warmth
+- Pressing the temp control button toggles the feature on/off
+- Manual bypass buttons automatically turn off temp control first
 
 ### Understanding the Modes
 

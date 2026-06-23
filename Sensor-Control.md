@@ -112,6 +112,7 @@ An area sensor entry lets you describe one room or zone contribution for a FAN d
 - `humidity_entity`
 - optional `co2_entity`
 - optional `co2_threshold_entity`
+- optional `comfort_temperature_entity` – per-area comfort temperature target (any HA entity with a numeric state: `input_number`, `number`, `sensor`, `climate` current temperature, etc.)
 - fallback `co2_threshold`
 - `zone_id`
 - whether the area is enabled
@@ -124,7 +125,8 @@ These area entries are consumed by features and cards as structured inputs rathe
 - Humidity-related area inputs are shown in the HVAC Fan Card's Balance section.
 - CO2-enabled area inputs are shown in the card's CO2 section.
 - CO2 Control can use those mapped area sensors as trigger sources.
-- The card can highlight which specific area source is currently contributing to a humidity or CO2 trigger.
+- Temp Control uses area `temperature_entity` and `comfort_temperature_entity` for per-area comfort evaluation — each area is evaluated independently, and zone demands are published for areas that need actuation.
+- The card can highlight which specific area source is currently contributing to a humidity, CO2, or temperature trigger.
 
 This makes Sensor Control more than a simple per-metric override table. It also becomes the place where multi-room sensor intent is described for FAN-related features.
 

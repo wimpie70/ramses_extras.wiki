@@ -49,6 +49,7 @@ After installing Ramses Extras (HACS or manual) it still needs to be added to HA
 Available features include:
 - **Humidity Control (Balance)** - Automatic humidity-based ventilation
 - **CO2 Control** - CO2-based ventilation for air quality
+- **Temp Control (Bypass)** - Temperature-based bypass management (free cooling & heating retention)
 - **FAN Configuration (Sensor Control)** - Central sensor mapping and zone configuration (required for other features)
 - **HVAC Fan Card** - Advanced control interface
 - **Ramses Debugger** - Debugging tools

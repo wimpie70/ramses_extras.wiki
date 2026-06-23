@@ -1,5 +1,5 @@
 # <img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/icons/icon.png" width="64" />Ramses Extras Wiki
-Version 0.19.2
+Version 0.20.0
 
 - [Overview](Overview)
 - [Getting Started (Users)](Getting-Started-Users)
@@ -9,6 +9,7 @@ Version 0.19.2
 - [Feature Catalog](Feature-Catalog)
 - [CO2 Control](CO2-Control)
 - [Humidity Control (Balance)](Humidity-Control)
+- [Temp Control (Bypass)](Temp-Control)
 - [FAN Configuration (Sensor Control)](Sensor-Control)
   - [FAN Map](FAN-Map) - Observability and configuration card
 - [HVAC Fan Card](HVAC-Fan-Card)

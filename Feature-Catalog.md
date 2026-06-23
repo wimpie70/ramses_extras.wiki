@@ -46,6 +46,16 @@ CO2-based ventilation automation for maintaining healthy indoor air quality with
 - **Documentation:** [CO2 Control](CO2-Control)
 - **Configuration:** Enable feature, select devices, configure CO2 sensors per zone
 
+### Temp Control (Bypass)
+
+Temperature-based bypass management for free cooling and heating retention.
+
+- **Purpose:** Keep indoor temperature near comfort setpoint by managing the FAN bypass
+- **Provides:** Bypass state machine (cooling/heating_retention/idle), per-area comfort, fan speed coordination, manual override safety net
+- **Documentation:** [Temp Control (Bypass)](Temp-Control)
+- **Configuration:** Enable feature, configure threshold/hysteresis parameters, optionally configure sensor_control areas with per-area comfort temperatures
+- **Integrates with:** FanSpeedArbiter (priority 20), ZoneDemandRegistry, HVAC Fan Card
+
 ### FAN Configuration (Sensor Control)
 
 Centralized sensor configuration acting as single source of truth for all features. Includes the FAN Map observability card.
@@ -97,6 +107,7 @@ When configuring Ramses Extras, you can enable these features per device:
 
 - **Humidity Control (Balance)** – For bathrooms, kitchens, moisture-prone areas
 - **CO2 Control** – For bedrooms, offices, occupied spaces
+- **Temp Control (Bypass)** – For temperature-based free cooling and heating retention
 - **FAN Configuration (Sensor Control)** – Required for all other features (sensor mapping)
 - **HVAC Fan Card** – For UI control and monitoring
 - **Ramses Debugger** – For troubleshooting and development
@@ -105,7 +116,7 @@ When configuring Ramses Extras, you can enable these features per device:
 
 Some features depend on others:
 
-- **FAN Configuration (Sensor Control)** → Required by Humidity Control, CO2 Control, HVAC Fan Card
+- **FAN Configuration (Sensor Control)** → Required by Humidity Control, CO2 Control, Temp Control, HVAC Fan Card
 - **Default Feature** → Required by all features (always enabled)
 - **ramses_cc** → Required for RF communication and device discovery
 
@@ -115,7 +126,7 @@ Recommended setup sequence:
 
 1. Install and configure **ramses_cc** with bound REM
 2. Enable **FAN Configuration (Sensor Control)** and configure sensor mappings
-3. Enable desired control features (Humidity/CO2 Control)
+3. Enable desired control features (Humidity/CO2/Temp Control)
 4. Add **HVAC Fan Card** to dashboard for control
 5. Use **Ramses Debugger** if needed for troubleshooting
 
