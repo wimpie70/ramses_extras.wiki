@@ -49,6 +49,40 @@ To prevent rapid mode switching, hysteresis is applied based on the previous mod
 
 A configurable minimum interval (`min_bypass_mode_interval_seconds`, default 180s) prevents rapid bypass changes. If a mode change would occur within this interval, the previous mode is kept.
 
+### Dewpoint Guard (Condensation Protection)
+
+When `dewpoint_guard_enabled` is `True`, Temp Control adds a condensation safety check before forcing bypass open for cooling.
+
+**Why it's needed:**
+
+When bypass is open, cold outdoor air flows through the supply ducts. Ducts and internal surfaces cool down towards the supply air temperature. If warm, humid indoor air contacts those cold surfaces and `supply_temp < indoor_dewpoint + margin`, condensation forms on cold ducts/surfaces.
+
+**How it works:**
+
+1. Indoor dewpoint is calculated from `indoor_temp` + `indoor_rh` using the Magnus formula:
+
+   ```
+   a = 17.62, b = 243.12
+   gamma = (a * T) / (b + T) + ln(RH / 100)
+   dewpoint = (b * gamma) / (a - gamma)
+   ```
+
+2. If `supply_temp < indoor_dewpoint + dewpoint_margin_c`, the desired mode is forced back to `idle` (bypass auto) and zone demands are cleared.
+
+**Why indoor (not outdoor) dewpoint:**
+
+The condensation risk is indoor moisture condensing on cold supply surfaces. Outdoor air at 6°C/100% RH has dewpoint 6°C, but when it enters a 22°C house it warms up and RH drops to ~30% — that air itself won't cause condensation. The relevant comparison is: how cold do surfaces get (`supply_temp`) vs. how much moisture is already in the house (`indoor_dewpoint`).
+
+**Important note on `supply_temp`:**
+
+The guard relies on `supply_temp` reflecting the actual supply air temperature after bypass open. When bypass is open (no heat recovery), supply_temp should approach outdoor_temp. If `supply_temp` is not available or not updating (e.g. sensor unavailable), the guard may not trigger as expected. Ensure `sensor.<device>_supply_temp` is populated.
+
+**Tuning:**
+
+- Start with `dewpoint_margin_c = 1.0` (conservative).
+- Increase if the guard blocks cooling too often.
+- Decrease if condensation still occurs.
+
 ## Multi-Zone Per-Area Comfort
 
 When sensor_control areas are configured with temperature entities, each area is evaluated independently:
@@ -117,6 +151,8 @@ Temp Control creates the following entities per FAN device:
 | `min_outdoor_temp` | 10.0 | Safety floor — don't cool if outdoor is below this |
 | `min_bypass_mode_interval_seconds` | 180 | Minimum seconds between bypass mode changes |
 | `default_desired_speed` | high | Default fan speed during cooling |
+| `dewpoint_guard_enabled` | false | Enable condensation protection (see below) |
+| `dewpoint_margin_c` | 1.0 | Safety margin (°C) added to indoor dewpoint for the guard |
 
 ### Setup
 
@@ -148,7 +184,12 @@ When multi-zone per-area comfort is used, Temp Control publishes zone demands vi
 The HVAC Fan Card shows:
 
 - A **"Temp control"** button in the bypass row to toggle the feature on/off
-- A **status indicator** (top-right) showing: Off / On / Cooling / Heating retention
+- A **status indicator** in the right panel (grouped with Balance and CO2) showing compact status like:
+  - `Temp → Off`
+  - `Temp → On + Idle`
+  - `Temp → On + Cooling`
+  - `Temp → On + Retain Heat`
+- Highlighted (blue glow) when actively controlling bypass
 - The current mode in the card's status section
 
 When temp_control is active and cooling, the card reflects the bypass open state and the requested fan speed.
