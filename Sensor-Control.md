@@ -125,7 +125,7 @@ These area entries are consumed by features and cards as structured inputs rathe
 - Humidity-related area inputs are shown in the HVAC Fan Card's Balance section.
 - CO2-enabled area inputs are shown in the card's CO2 section.
 - CO2 Control can use those mapped area sensors as trigger sources.
-- Temp Control uses area `temperature_entity` and `comfort_temperature_entity` for per-area comfort evaluation — each area is evaluated independently, and zone demands are published for areas that need actuation.
+- Temp Control uses area `temperature_entity` and `comfort_temperature_entity` for per-area comfort evaluation — each area is evaluated independently, and zone demands are published for areas that need actuation. A global `comfort_temp_entity` can also be configured in the Internal Fan Sensors group as a fallback for areas without their own comfort temperature entity.
 - The card can highlight which specific area source is currently contributing to a humidity, CO2, or temperature trigger.
 
 This makes Sensor Control more than a simple per-metric override table. It also becomes the place where multi-room sensor intent is described for FAN-related features.
@@ -165,7 +165,12 @@ In all cases, the resolver hides the complexity and exposes a uniform "effective
    - **None** to explicitly disable that metric.
 4. Repeat for other groups and devices as needed.
    - For **area sensors**, add one or more named sources and provide the humidity and/or CO2 entities that should represent that area.
-5. Confirm changes in the main Ramses Extras confirmation step.
+5. Optionally configure the **Comfort temperature (Temperature Control)** field in the Internal Fan Sensors group:
+   - Select an HA entity with a numeric state (e.g. `input_number.my_comfort`) to use as the global comfort temperature.
+   - When set, this overrides the FAN's param_75 comfort setpoint for Temp Control automation and the HVAC Fan Card.
+   - Leave empty to use the FAN's built-in param_75 (default behavior).
+   - See [Temp Control](Temp-Control) for the full resolution priority (per-area → global → param_75).
+6. Confirm changes in the main Ramses Extras confirmation step.
 
 The Sensor Control configuration flow also provides two read-only summaries to make complex setups easier to reason about:
 
@@ -190,6 +195,8 @@ Device sensors (internal + external HA entities)
           ├──► Humidity Control automation (uses effective metrics)
           │
           ├──► CO2 Control automation (uses effective metrics)
+          │
+          ├──► Temp Control automation (uses effective metrics + comfort_temp_entity)
           │
           └──► HVAC Fan Card (via get_entity_mappings WebSocket)
 ```

@@ -99,6 +99,26 @@ Each area sensor can optionally specify a `comfort_temperature_entity`:
 - If not configured, falls back to the FAN's global comfort parameter (param 75).
 - This allows different rooms to have different target temperatures.
 
+### Global Comfort Temperature Entity
+
+In addition to per-area comfort temperature, you can configure a **global comfort temperature entity** that overrides the FAN's param_75 for all areas that don't have their own `comfort_temperature_entity`. This is configured under **FAN Configuration → Internal Fan Sensors → Comfort temperature (Temperature Control)**.
+
+This is useful when:
+- Your FAN doesn't support 2411 parameters (param_75 is unavailable)
+- You want to use a dynamic comfort temperature from a thermostat, schedule, or `input_number` helper
+
+The entity can be any HA entity with a numeric state (e.g. `input_number.my_comfort`, `sensor.thermostat_target`, `climate.living_room`).
+
+### Comfort Temperature Resolution Priority
+
+Comfort temp is resolved with this priority:
+
+1. **Area sensor `comfort_temperature_entity`** — if set, use that entity's value (per-area)
+2. **Global `comfort_temp_entity`** (FAN Configuration → Internal Fan Sensors) — if set, use that entity's value
+3. **FAN global comfort temperature** (param 75) — fallback when no comfort entity is configured
+
+When comfort temp is unavailable (no entity configured and param_75 is unavailable), the automation sets the status to `waiting_for_comfort_temp` instead of silently skipping the device. The HVAC Fan Card will show this status so you know comfort temp is missing.
+
 ## Fan Speed Coordination
 
 During cooling, Temp Control sets a fan speed demand via the FanSpeedArbiter:
