@@ -193,6 +193,7 @@ In practice:
 2. **WebSocket Testing**: Use `callWebSocket()` function to test WebSocket commands
 3. **Message Listener Debug**: Use `RamsesMessageBroker.instance.getListenerInfo()` for message routing
 4. **Device Enumeration Debug**: Check logs for device enumeration and handler execution
+5. **ha-sim Test Tool**: Run `python3 tools/ha_sim_test.py` from the ramses_extras repo for automated end-to-end testing on the ha-sim container. See [Device Simulator → ha-sim Test Tool](Device-Simulator#automated-end-to-end-testing-with-ha_sim_testpy) for details. Generates a log report at `/tmp/ha_sim_test_log_report.txt`.
 Back to: [Home](Home)
 Prev: [Development Guide](Development-Guide)
 Next: [API Reference](API-Reference)

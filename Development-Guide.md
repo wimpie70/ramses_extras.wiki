@@ -121,6 +121,17 @@ tests/
 └── test_registry.py
 ```
 
+### End-to-end testing on ha-sim
+
+For integration testing against a running ha-sim container, use the automated test tool:
+
+```bash
+cd /home/willem/dev/ramses_extras
+python3 tools/ha_sim_test.py
+```
+
+This runs 50 checks across 17 recipes in ~6 minutes (100x simulator speed) and generates a log report at `/tmp/ha_sim_test_log_report.txt`. See [Device Simulator → ha-sim Test Tool](Device-Simulator#automated-end-to-end-testing-with-ha_sim_testpy) for full details.
+
 Back to: [Home](Home)
 
 Prev: [Directory Structure](Directory-Structure)
