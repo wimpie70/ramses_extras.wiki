@@ -201,6 +201,8 @@ The HVAC Fan Card includes a settings mode (gear icon) to:
 - Edit 2411 parameters directly
 - View sensor source mappings
 - Configure area sensors
+- Adjust Humidity Control settings (min/max RH, absolute humidity offset)
+- Toggle **Spike: Ignore Outdoor** – when enabled, indoor humidity spikes trigger extraction regardless of outdoor absolute humidity (useful for bathroom extraction)
 - Access advanced configuration options
 
 Back to: [Home](Home) | Prev: [FAN Configuration](Sensor-Control) | Next: [Ramses Debugger](Ramses-Debugger)

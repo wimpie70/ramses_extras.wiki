@@ -51,6 +51,36 @@ Spike detection uses:
 - **Window minutes** – Time window to evaluate the spike (default 5 min)
 - Area sensors – Configured in FAN Configuration (Sensor Control) with spike detection enabled
 
+### Indoor Humidity Spike Detection
+
+In addition to area sensor spikes, the system can detect spikes on the **indoor humidity source** itself (typically the WTW/FAN unit's built-in humidity sensor or an externally configured indoor humidity entity). This is useful when you want spike-based extraction based on the central indoor humidity reading rather than per-area sensors.
+
+Indoor spike detection is configured in FAN Configuration (Sensor Control) → Internal Fan Sensors group, with these settings:
+
+- **Spike enabled** – Toggle indoor spike detection on/off (default: off)
+- **Spike rise percent** – Percentage rise above baseline to trigger (default: 10%)
+- **Spike window minutes** – Time window for baseline comparison (default: 5 min)
+- **Spike: Ignore Outdoor** – When enabled, the spike triggers extraction **regardless of outdoor absolute humidity** (default: off)
+
+#### Spike: Ignore Outdoor
+
+By default, both indoor and area spike detection are gated on the outdoor absolute humidity: a spike only triggers extraction when `indoor_abs > outdoor_abs + offset`. This prevents bringing more humid outdoor air inside when ventilation would make things worse.
+
+However, for use cases like **bathroom extraction**, you may want the fan to extract unconditionally on a humidity spike — regardless of outdoor conditions. The **Spike: Ignore Outdoor** option bypasses the outdoor comparison for indoor spike detection:
+
+```
+Default (spike_ignore_outdoor = off):
+  Indoor spike detected + indoor_abs > outdoor_abs + offset → EXTRACT
+  Indoor spike detected + indoor_abs <= outdoor_abs + offset → SKIP
+
+Ignore outdoor (spike_ignore_outdoor = on):
+  Indoor spike detected → EXTRACT (regardless of outdoor)
+```
+
+This is also available as a toggle in the HVAC Fan Card settings (see [HVAC Fan Card](HVAC-Fan-Card)).
+
+> **Note:** When `spike_ignore_outdoor` is on, the WTW unit will still partially filter moisture from incoming air (as long as the bypass is closed), and dry indoor air is transported to the moist room. The additional moisture spread across the whole house volume is typically negligible compared to the benefit of controlled extraction in the wet room.
+
 ## Configuration
 
 ### Prerequisites
@@ -177,6 +207,8 @@ Check:
 - Spike detection is enabled for the area
 - `spike_rise_percent` and `spike_window_minutes` are set appropriately
 - Sensor update frequency is sufficient
+- For indoor spikes: indoor humidity spike detection is enabled in Sensor Control → Internal Fan Sensors
+- For indoor spikes: the indoor absolute humidity must exceed `outdoor_abs + offset` unless **Spike: Ignore Outdoor** is enabled
 
 ### "Fan doesn't increase during spike"
 

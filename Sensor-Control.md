@@ -40,6 +40,21 @@ Humidity Control uses `SensorControlResolver` to obtain indoor/outdoor temperatu
 
 This keeps Humidity Control logic simple and decoupled from how sensors are wired in a given installation.
 
+### Indoor Humidity Spike Configuration
+
+The indoor humidity source also carries spike detection settings that feed into Humidity Control's indoor spike logic. These are configured in the **Internal Fan Sensors** group of the Sensor Control config flow:
+
+| Setting | Key | Default | Purpose |
+|---------|-----|---------|---------|
+| Spike enabled | `spike_enabled` | `false` | Enable/disable indoor humidity spike detection |
+| Spike rise percent | `spike_rise_percent` | `10.0` | Percentage rise above baseline to trigger a spike |
+| Spike window minutes | `spike_window_minutes` | `5` | Time window (minutes) for baseline comparison |
+| Spike: Ignore Outdoor | `spike_ignore_outdoor` | `false` | Bypass the outdoor absolute humidity comparison so the spike triggers extraction unconditionally |
+
+When `spike_ignore_outdoor` is `true`, the indoor spike triggers fan extraction regardless of whether outdoor air is more humid than indoor air. This is useful for bathroom/kitchen extraction where you want unconditional moisture removal. See [Humidity Control](Humidity-Control) for the full decision logic.
+
+The `spike_ignore_outdoor` setting can also be toggled at runtime via the HVAC Fan Card settings panel or via the `ramses_extras/sensor_control/set_spike_ignore_outdoor` WebSocket command.
+
 ### Absolute Humidity as a Hybrid
 
 Absolute humidity is handled as a **hybrid** between Sensor Control and the default feature:
