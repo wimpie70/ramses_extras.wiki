@@ -55,6 +55,8 @@ When `spike_ignore_outdoor` is `true`, the indoor spike triggers fan extraction 
 
 The `spike_ignore_outdoor` setting can also be toggled at runtime via the HVAC Fan Card settings panel or via the `ramses_extras/sensor_control/set_spike_ignore_outdoor` WebSocket command.
 
+A per-area `spike_ignore_outdoor` toggle is also available on each area sensor (configured in the Area Sensors group). It can be toggled at runtime via the `ramses_extras/sensor_control/set_area_spike_ignore_outdoor` WebSocket command, which takes `device_id`, `area_id`, and `spike_ignore_outdoor` parameters.
+
 ### Absolute Humidity as a Hybrid
 
 Absolute humidity is handled as a **hybrid** between Sensor Control and the default feature:
@@ -130,6 +132,9 @@ An area sensor entry lets you describe one room or zone contribution for a FAN d
 - optional `comfort_temperature_entity` – per-area comfort temperature target (any HA entity with a numeric state: `input_number`, `number`, `sensor`, `climate` current temperature, etc.)
 - fallback `co2_threshold`
 - `zone_id`
+- `spike_rise_percent` – percentage rise to trigger a humidity spike
+- `spike_window_minutes` – time window for spike baseline comparison
+- `spike_ignore_outdoor` – per-area toggle to bypass outdoor absolute humidity comparison for spike detection (default: off)
 - whether the area is enabled
 - whether area CO2 is enabled for that source
 

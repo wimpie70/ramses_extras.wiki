@@ -49,7 +49,10 @@ During shower:          85%  →  SPIKE DETECTED
 Spike detection uses:
 - **Rise threshold** – Percentage increase to trigger (default 10%)
 - **Window minutes** – Time window to evaluate the spike (default 5 min)
+- **Spike: Ignore Outdoor** – Per-area toggle; when enabled, the area spike triggers extraction **regardless of outdoor absolute humidity** (default: off)
 - Area sensors – Configured in FAN Configuration (Sensor Control) with spike detection enabled
+
+The **Spike: Ignore Outdoor** toggle is available per area sensor, so you can configure the bathroom to ignore outdoor humidity while the kitchen still respects it. See [Spike: Ignore Outdoor](#spike-ignore-outdoor) below for the decision logic.
 
 ### Indoor Humidity Spike Detection
 
@@ -64,20 +67,28 @@ Indoor spike detection is configured in FAN Configuration (Sensor Control) → I
 
 #### Spike: Ignore Outdoor
 
-By default, both indoor and area spike detection are gated on the outdoor absolute humidity: a spike only triggers extraction when `indoor_abs > outdoor_abs + offset`. This prevents bringing more humid outdoor air inside when ventilation would make things worse.
+By default, both indoor and area spike detection are gated on the outdoor absolute humidity: a spike only triggers extraction when the spike source's absolute humidity exceeds `outdoor_abs + offset`. This prevents bringing more humid outdoor air inside when ventilation would make things worse.
 
-However, for use cases like **bathroom extraction**, you may want the fan to extract unconditionally on a humidity spike — regardless of outdoor conditions. The **Spike: Ignore Outdoor** option bypasses the outdoor comparison for indoor spike detection:
+However, for use cases like **bathroom extraction**, you may want the fan to extract unconditionally on a humidity spike — regardless of outdoor conditions. The **Spike: Ignore Outdoor** option bypasses the outdoor comparison. It is available in two places:
+
+- **Indoor humidity source** (global for the indoor spike) — configured in Sensor Control → Internal Fan Sensors
+- **Per-area sensor** (individual for each area spike) — configured in Sensor Control → Area Sensors
 
 ```
 Default (spike_ignore_outdoor = off):
-  Indoor spike detected + indoor_abs > outdoor_abs + offset → EXTRACT
-  Indoor spike detected + indoor_abs <= outdoor_abs + offset → SKIP
+  Indoor spike: indoor_abs > outdoor_abs + offset → EXTRACT
+  Indoor spike: indoor_abs <= outdoor_abs + offset → SKIP
+  Area spike:   area_abs > max(indoor_abs, outdoor_abs + offset) → EXTRACT
+  Area spike:   area_abs <= max(indoor_abs, outdoor_abs + offset) → SKIP
 
 Ignore outdoor (spike_ignore_outdoor = on):
-  Indoor spike detected → EXTRACT (regardless of outdoor)
+  Indoor spike: indoor_abs > 0 → EXTRACT (regardless of outdoor)
+  Area spike:   area_abs > indoor_abs → EXTRACT (still must exceed indoor)
 ```
 
-This is also available as a toggle in the HVAC Fan Card settings (see [HVAC Fan Card](HVAC-Fan-Card)).
+For area spikes with `spike_ignore_outdoor` enabled, the `indoor_abs` comparison is kept (ventilation should still help vs. the rest of the house), but the `outdoor_abs + offset` part is dropped.
+
+Both toggles are also available in the HVAC Fan Card settings (see [HVAC Fan Card](HVAC-Fan-Card)).
 
 > **Note:** When `spike_ignore_outdoor` is on, the WTW unit will still partially filter moisture from incoming air (as long as the bypass is closed), and dry indoor air is transported to the moist room. The additional moisture spread across the whole house volume is typically negligible compared to the benefit of controlled extraction in the wet room.
 
