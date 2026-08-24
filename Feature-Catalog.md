@@ -124,7 +124,7 @@ Some features depend on others:
 
 Recommended setup sequence:
 
-1. Install and configure **ramses_cc** — let the passive scan discover your devices, then accept them in the ramses_cc UI so they appear in the schema. Ensure your FAN has a bound REM (`_bound` trait in the schema).
+1. Install and configure **ramses_cc** — let the passive scan discover your devices, then accept them in the ramses_cc UI so they appear in the schema. Ensure your FAN has a bound REM (_bound trait in the schema).
 2. Enable **FAN Configuration (Sensor Control)** and configure sensor mappings
 3. Enable desired control features (Humidity/CO2/Temp Control)
 4. Add **HVAC Fan Card** to dashboard for control
