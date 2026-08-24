@@ -24,7 +24,7 @@ For full functionality of Ramses Extras features (especially the HVAC Fan Card),
 3. **Bound REM Device** (required for FAN-related features):
    - Ensure your FAN device has a bound REM in the ramses_cc schema
    - The schema is the sole source of truth (Phase 4) — device traits like
-     _class and _bound live in the schema, not in a separate known_list
+     _class and _bound live in the schema, no longer in a separate known_list
    - Devices are added to the schema via the **discovery flow** (passive scan
      detects new devices, you accept them in the ramses_cc UI) or by manual
      editing in the ramses_cc schema editor
