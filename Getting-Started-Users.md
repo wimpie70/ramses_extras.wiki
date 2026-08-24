@@ -22,15 +22,25 @@ For full functionality of Ramses Extras features (especially the HVAC Fan Card),
    - Enable **Send Packet Service**
 
 3. **Bound REM Device** (required for FAN-related features):
-   - Ensure your FAN device has a bound REM in ramses_cc configuration
-   - Example configuration:
+   - Ensure your FAN device has a bound REM in the ramses_cc schema
+   - The schema is the sole source of truth (Phase 4) — device traits like
+     `_class` and `_bound` live in the schema, not in a separate `known_list`
+   - Devices are added to the schema via the **discovery flow** (passive scan
+     detects new devices, you accept them in the ramses_cc UI) or by manual
+     editing in the ramses_cc schema editor
+   - Example schema (stored in the ramses_cc config entry options):
+     ```json
+     "32:153289": {
+       "_class": "FAN",
+       "_bound": "37:168270",
+       "remotes": ["37:168270"]
+     },
+     "37:168270": {
+       "_class": "REM"
+     }
      ```
-     "37:168270":
-       class: REM
-     "32:153289":
-       bound: "37:168270"
-       class: FAN
-     ```
+   - The `_bound` trait links the FAN to its REM; `remotes` lists the REM
+     device IDs that belong to this FAN
 
 > **Why this matters**: Without these settings, the HVAC Fan Card will only show static entity states and won't receive real-time updates or allow control commands.
 

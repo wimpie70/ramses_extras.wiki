@@ -124,6 +124,37 @@ Ramses Extras depends on ramses_cc being available and ready.
 - Device discovery prefers direct broker access and falls back to registry-based
   extraction.
 
+### Schema as sole source of truth (Phase 4)
+
+Since ramses_cc Phase 4 (config entry version 3), the **schema** is the sole
+source of truth for device topology and traits. The legacy `known_list` and
+`enforce_known_list` config entry options have been removed:
+
+- `enforce_known_list` is **always on** — hardcoded in the coordinator
+- `known_list` is **derived at runtime** from the schema via
+  `_derive_known_list_from_schema()` — not stored in the config entry
+- Device traits (`_class`, `_alias`, `_faked`, `_bound`, `_scheme`,
+  `_disabled`, `_owner`) live as `_`-prefixed keys inside device entries in
+  the schema
+- Devices are added to the schema via the **passive scan discovery flow**
+  (scan detects new devices, user accepts them in the ramses_cc UI) or by
+  manual editing in the schema editor
+- The v2→v3 config entry migration merges legacy `known_list` traits into
+  the schema automatically and enables passive scan
+
+The schema structure includes:
+- `main_tcs` — the primary controller ID
+- Per-device entries with `_`-prefixed traits and structural keys (`zones`,
+  `remotes`, `sensors`, `stored_hotwater`, `system`)
+- `orphans_heat` / `orphans_hvac` — lists of device IDs not yet placed in
+  the topology
+- `_owner` (root-level) — system owner name; devices with a different
+  `_owner` are "foreign" (excluded from known_list, added to block_list)
+
+ramses_extras reads the schema from ramses_cc's config entry options when
+needed (e.g., the device simulator's profile loader writes and clears it
+during test setup).
+
 ### ramses_cc readiness and dependency management
 
 Startup is dependency-aware:

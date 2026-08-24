@@ -94,9 +94,10 @@ The simulator uses HA's built-in MQTT integration with the **same broker, userna
 
 When the Device Simulator is enabled, it automatically adapts the MQTT topic namespace for ramses_cc to use `RAMSES/GATEWAY_SIM`. No manual MQTT reconfiguration is needed for the simulator itself.
 
-**ramses_cc configuration** (in the simulator HA instance):
+**ramses_cc configuration** (sim-only YAML — the ha-sim container uses a
+YAML config for reproducible test setups; production uses the UI config flow):
 ```yaml
-# In ramses_cc config (ha-sim)
+# In ramses_cc config (ha-sim only — do NOT use YAML config in production)
 ramses_cc:
   gateway_id: "18:001234"
   mqtt:
