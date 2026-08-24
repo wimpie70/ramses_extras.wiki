@@ -127,10 +127,11 @@ For integration testing against a running ha-sim container, use the automated te
 
 ```bash
 cd /home/willem/dev/ramses_extras
-python3 tools/ha_sim_test.py
+source ~/venvs/extras/bin/activate
+python -m tools.ha_sim_test
 ```
 
-This runs 50 checks across 17 recipes in ~6 minutes (100x simulator speed) and generates a log report at `/tmp/ha_sim_test_log_report.txt`. See [Device Simulator → ha-sim Test Tool](Device-Simulator#automated-end-to-end-testing-with-ha_sim_testpy) for full details.
+This runs 449 checks across 73 recipes in ~6 minutes (100x simulator speed) and generates log + summary reports. See [HA-Sim Test Tool](HA-Sim-Test-Tool) for full details.
 
 Back to: [Home](Home)
 

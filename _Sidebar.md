@@ -13,7 +13,9 @@
 - [HVAC Fan Card](HVAC-Fan-Card)
 - [Ramses Debugger](Ramses-Debugger)
 - [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
-  - [ha-sim Test Tool](Device-Simulator#automated-end-to-end-testing-with-ha_sim_testpy)
+  - [HA-Sim Test Tool](HA-Sim-Test-Tool)
+    - [Command-line Options](HA-Sim-Test-Options)
+    - [Test Recipes](HA-Sim-Test-Recipes)
 - [Default Feature](Default-Feature)
 - [Hello World (Developer Example)](Hello-World)
 

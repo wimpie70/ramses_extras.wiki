@@ -620,43 +620,24 @@ The order of RQ/RP messages in the log may appear incorrect. This can be due to 
 
 ## Development
 
-### Automated End-to-End Testing with `ha_sim_test.py`
+### Automated End-to-End Testing with `ha_sim_test`
 
-The `tools/ha_sim_test.py` script is an automated test suite that exercises all ramses_cc + ramses_extras features end-to-end on the ha-sim container via the HA websocket + REST API at 100x simulator speed.
+The `tools/ha_sim_test` package is an automated test suite that exercises all ramses_cc + ramses_extras features end-to-end on the ha-sim container via the HA websocket + REST API at 100x simulator speed.
 
-**Location:** `tools/ha_sim_test.py` in the ramses_extras repo
-**Report:** `/tmp/ha_sim_test_log_report.txt` (ERROR/WARNING analysis with expected-warning filtering)
-
-#### Running the tests
+A full run takes ~6 minutes and executes 449 checks across 73 recipes covering schema management, device lifecycle, HVAC/FAN handling, raw packet injection, concurrency/stress testing, and log monitoring.
 
 ```bash
 cd /home/willem/dev/ramses_extras
-python3 tools/ha_sim_test.py
+source ~/venvs/extras/bin/activate
+python -m tools.ha_sim_test
 ```
 
-The suite takes ~6 minutes and runs 50 checks across 17 recipes:
-- Schema management (load, merge, sync, survive restart)
-- Device lifecycle (remove, discover, accept, disable, discard)
-- HVAC/FAN handling (schema caching, device loss, remotes)
-- Raw packet injection (zone binding via 000C)
-- Concurrency/stress testing
-- Log monitoring (0 unexpected errors, 0 unexpected warnings)
+See the dedicated wiki pages for details:
+- [HA-Sim Test Tool](HA-Sim-Test-Tool) — overview, prerequisites, reports
+- [Command-line Options](HA-Sim-Test-Options) — all CLI flags and examples
+- [Test Recipes](HA-Sim-Test-Recipes) — full recipe table with check counts
 
-#### Log monitor
-
-The test suite includes a `LogMonitor` that captures all ERROR/WARNING lines from ha-sim docker logs during the entire test run. Before a docker restart (which wipes the log buffer), logs are captured and accumulated via `capture_before_restart()`. After the restart, the baseline is reset via `reset_baseline()`.
-
-At the end, a report is written to `/tmp/ha_sim_test_log_report.txt` with:
-- Total log lines scanned (including pre-restart captured lines)
-- Unexpected errors (should be 0)
-- Unexpected warnings from ramses_cc/ramses_rf/ramses_tx (should be 0)
-- Full list of expected warning patterns that were filtered out
-
-~30 known simulator artifacts and expected warnings are filtered out (e.g. `PacketInvalid`, `FILTER EXCEPTION`, `Sanitising invalid main_tcs`). If a new bug introduces an unexpected ERROR or WARNING, it will appear in the report and fail the test.
-
-#### Full documentation
-
-See [docs/HA_SIM_TEST_TOOL.md](https://github.com/wimpie70/ramses_extras/blob/main/docs/HA_SIM_TEST_TOOL.md) in the repo for the complete recipe table, services tested, and log monitor design details.
+The complete technical reference (log monitor design, wait scaling internals, services tested, troubleshooting) is in [`docs/HA_SIM_TEST_TOOL.md`](https://github.com/wimpie70/ramses_extras/blob/main/docs/HA_SIM_TEST_TOOL.md) in the repo.
 
 ### Building Device Database
 
