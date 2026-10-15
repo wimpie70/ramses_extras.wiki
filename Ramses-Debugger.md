@@ -8,7 +8,7 @@ The Ramses Debugger provides real-time insight into your FAN system, RF traffic,
 
 ## Cards Provided
 
-The Ramses Debugger feature includes three diagnostic cards:
+The Ramses Debugger feature includes four diagnostic cards:
 
 ### 1. Ramses Traffic Analyser
 
@@ -36,6 +36,29 @@ Explore the ramses packet/message log file:
 - **Packet log access** – Read the ramses packet log directly
 - **Message parsing** – View decoded packet information
 - **Timeline view** – See packet sequence and timing
+
+### 4. Ramses Humidity Diagnostics
+
+Detect where the FAN's reported "outdoor" relative humidity is actually
+measured — on the untreated outdoor air, or in the supply duct after the
+heat exchanger/bypass (as seen on Orcon and ClimaRad units). This decides
+which temperature the outdoor absolute humidity must be paired with.
+
+How to use:
+
+1. Configure the card with your `device_id`.
+2. Run the fan on **High** with the bypass **open** for ~15 minutes —
+   the card has *Fan HIGH + Bypass open* and *Restore* buttons, or do it
+   manually.
+3. Click **Analyze** to inspect recorder history for the window.
+4. The result shows which temperature pairing keeps the dewpoint most
+   stable (supply vs outdoor), the supporting numbers, and the
+   recommended Sensor Control setting. If the supply pairing wins, an
+   **Apply now** button can set *outdoor absolute humidity → Internal
+   (from FAN's supply flow)* directly.
+
+See [Sensor Control](Sensor-Control#note-where-is-the-outdoor-rh-actually-measured)
+for background on the sensor-placement issue.
 
 ## WebSocket Commands
 
