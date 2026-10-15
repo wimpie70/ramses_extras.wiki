@@ -74,10 +74,37 @@ When zones are configured:
 
 Shows whether your FAN device is online:
 
-- 🟢 **Green pill** – Device is online and responding
-- 🔴 **Red pill** – Device is offline (commands may be queued)
+- 🟢 **Green dot** – Device is online and responding
+- 🔴 **Red dot** – Device is offline (commands may be queued)
 
-Based on `binary_sensor.transport_state_{device_id}` entity
+The online/offline text has been replaced by the coloured dot; hover it for
+the full status. Based on `binary_sensor.transport_state_{device_id}` entity.
+
+### Corner layout follows the humidity pairing
+
+The four corner panels show outdoor (top-left), indoor (top-right), exhaust
+(bottom-left) and supply (bottom-right) values. Where the outdoor humidity
+row (`RH% → absolute humidity`) is rendered depends on the configured
+absolute-humidity pairing in **Sensor Control**:
+
+- **Outdoor pairing** (`internal` outside flow, `external_temp`,
+  `external_abs`): the humidity row sits in the top-left panel with the
+  outdoor temperature, and the feature-status rows (Temp →, Balance →,
+  CO2 →) stay top-right.
+- **Supply pairing** (`internal_supply`, or an external temperature entity
+  that resolves to the FAN's own `supply_temp`): the humidity row moves to
+  the bottom-right panel next to the supply temperature it is calculated
+  with, and the feature-status rows move to the top-left. Zone/area rows
+  stay top-right.
+
+This reflects where the RH is actually measured: on units whose "outdoor"
+RH sensor sits in the supply duct (see
+[Sensor Control](Sensor-Control#note-where-is-the-outdoor-rh-actually-measured)),
+the humidity belongs next to the supply temperature.
+
+The bottom-centre stats block is kept compact — fan mode, control source
+and the connection dot on the top line, exhaust/supply fan speeds and flow
+rates on the bottom line — so it does not cover the corner values.
 
 ## How to Use
 

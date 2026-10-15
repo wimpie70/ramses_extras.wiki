@@ -63,7 +63,8 @@ Absolute humidity is handled as a **hybrid** between Sensor Control and the defa
 
 1. **Sensor Control stores** (per device and per side - indoor/outdoor) which inputs should be used to compute absolute humidity in the `abs_humidity_inputs` option tree:
    - `temperature.kind` can be:
-     - `internal` – use the internal temperature metric from `INTERNAL_SENSOR_MAPPINGS`.
+     - `internal` – use the internal temperature metric from `INTERNAL_SENSOR_MAPPINGS` (the FAN's outside-flow/outdoor temperature).
+     - `internal_supply` – use the FAN's **supply temperature** entity (see the note below on sensor placement).
      - `external_temp` – use a specific external temperature entity.
      - `external_abs` – use a direct external absolute humidity entity.
    - `humidity.kind` can be:
@@ -86,6 +87,26 @@ Absolute humidity is handled as a **hybrid** between Sensor Control and the defa
    - The HVAC Fan Card's status display and graphs.
 
 Sensor Control itself does **not** generate these entities; it only controls what goes into the shared default-feature sensors.
+
+#### Note: where is the "outdoor" RH actually measured?
+
+On some FAN units (notably Orcon HR models) the reported *outdoor relative
+humidity* is measured **inside the supply duct**, i.e. after the heat
+exchanger and bypass — not on the untreated outdoor air. Pairing that RH
+with the outdoor temperature produces a wildly swinging dewpoint (a physical
+impossibility over short periods), while pairing it with the **supply
+temperature** yields a stable dewpoint.
+
+Symptom: when the bypass opens, reported outdoor RH rises sharply while
+supply temperature drops — the same air, measured after cooling.
+
+For those units, set the outdoor absolute humidity temperature input to
+**"Internal (from FAN's supply flow)"** (`internal_supply`) in the Internal
+Fan Sensors group, keeping the humidity input on the FAN's reported RH
+(`internal`). The outdoor absolute humidity sensor then pairs the reported
+RH with the supply temperature entity and tracks supply-temperature changes.
+The HVAC Fan Card automatically moves the outdoor humidity row next to the
+supply temperature (bottom-right) in this mode.
 
 ## Integration with HVAC Fan Card
 
@@ -180,7 +201,7 @@ In all cases, the resolver hides the complexity and exposes a uniform "effective
    - **Internal** to use the default internal mapping.
    - **External** and select an HA sensor entity.
    - For **absolute humidity** groups:
-     - Choose between *internal/default*, *external temperature + humidity*, or a *direct external absolute humidity* sensor.
+     - Choose between *internal/default*, *internal supply temperature*, *external temperature + humidity*, or a *direct external absolute humidity* sensor.
      - If you select a direct external absolute humidity sensor, Sensor Control treats the default absolute humidity sensor as a pass-through for that external entity (no internal calculation).
    - **None** to explicitly disable that metric.
 4. Repeat for other groups and devices as needed.
