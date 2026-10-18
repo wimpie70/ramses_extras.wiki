@@ -48,11 +48,17 @@ During shower:          85%  →  SPIKE DETECTED
 
 Spike detection uses:
 - **Rise threshold** – Percentage increase to trigger (default 10%)
-- **Window minutes** – Time window to evaluate the spike (default 5 min)
+- **Window minutes** – Time window to evaluate the spike (default 3 min)
 - **Spike: Ignore Outdoor** – Per-area toggle; when enabled, the area spike triggers extraction **regardless of outdoor absolute humidity** (default: off)
 - Area sensors – Configured in FAN Configuration (Sensor Control) with spike detection enabled
 
 The **Spike: Ignore Outdoor** toggle is available per area sensor, so you can configure the bathroom to ignore outdoor humidity while the kitchen still respects it. See [Spike: Ignore Outdoor](#spike-ignore-outdoor) below for the decision logic.
+
+### Area High-Humidity Trigger
+
+In addition to rise-based spike detection, each area sensor has a **Trigger on High Humidity** toggle (default: off). When enabled, the area demands dehumidification whenever its RH exceeds `relative_humidity_maximum` (default 60%) — **no historical rise is required**. This is what makes the fan react when you enable the feature while a room is already humid (e.g. right after a shower), where a spike detector armed too late would see no "rise".
+
+The same absolute-humidity safety check applies as for spikes: the area's absolute humidity must exceed `max(indoor_abs, outdoor_abs + offset)` — or just `indoor_abs` when Spike: Ignore Outdoor is enabled for that area.
 
 ### Indoor Humidity Spike Detection
 
@@ -92,6 +98,23 @@ Both toggles are also available in the HVAC Fan Card settings (see [HVAC Fan Car
 
 > **Note:** When `spike_ignore_outdoor` is on, the WTW unit will still partially filter moisture from incoming air (as long as the bypass is closed), and dry indoor air is transported to the moist room. The additional moisture spread across the whole house volume is typically negligible compared to the benefit of controlled extraction in the wet room.
 
+### Recovery — When the Fan Drops Back
+
+An active boost does **not** wait for humidity to fall all the way back to the pre-shower baseline. Once a trigger (area spike, area high-humidity, or indoor spike) is active, it is re-evaluated roughly once a minute and is **cleared** — returning the fan to normal — as soon as **either** condition holds:
+
+| Trigger | Boost ends when |
+|---------|-----------------|
+| Area spike / high-humidity | Area RH ≤ `relative_humidity_maximum` (default 60%), **or** area absolute humidity ≤ `outdoor_abs + offset` |
+| Indoor spike | Indoor RH ≤ `relative_humidity_maximum` (default 60%), **or** indoor absolute humidity ≤ `outdoor_abs + offset` |
+
+In other words: **the fan keeps boosting until the triggering sensor's RH is back at or below your maximum humidity setting**. With the default 60%, a bathroom that triggered at 85% RH stays boosted until it recovers to 60%.
+
+Notes:
+
+- With **Spike: Ignore Outdoor** enabled for a source, the outdoor absolute-humidity check is skipped during recovery — the boost then ends purely on the RH threshold.
+- `relative_humidity_maximum` is `number.relative_humidity_maximum_{device_id}` — raise it to boost longer, lower it to end the boost sooner.
+- Balance mode has no separate recovery path: the high-indoor-RH decision re-evaluates continuously and simply stops demanding ventilation once the effective indoor RH is back in range (see [Multi-source aggregation](Sensor-Control#multi-source-aggregation) for how the "effective" indoor reading is composed).
+
 ## Configuration
 
 ### Prerequisites
@@ -124,6 +147,8 @@ area_sensors:
   - area_id: bathroom
     temperature_entity: sensor.bathroom_temp
     humidity_entity: sensor.bathroom_humidity
+    trigger_on_high_humidity: true  # Also boost whenever RH > max (no rise needed)
+    weight: 1.0  # Weight in "weighted" aggregation (see Sensor Control)
     spike_rise_percent: 15  # Trigger at 15% rise
     spike_window_minutes: 5  # Check over 5 minutes
     enabled: true
@@ -144,7 +169,8 @@ area_sensors:
         ↓
 6. Shower ends → Humidity gradually drops
         ↓
-7. Fan returns to normal after cooldown
+7. Fan returns to normal once the area RH is back at/below
+   relative_humidity_maximum (see Recovery above)
 ```
 
 ## Integration with Zones

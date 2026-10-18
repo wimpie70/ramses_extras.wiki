@@ -153,6 +153,8 @@ An area sensor entry lets you describe one room or zone contribution for a FAN d
 - optional `comfort_temperature_entity` – per-area comfort temperature target (any HA entity with a numeric state: `input_number`, `number`, `sensor`, `climate` current temperature, etc.)
 - fallback `co2_threshold`
 - `zone_id`
+- `trigger_on_high_humidity` – demand dehumidification whenever the area RH exceeds the humidity maximum, without requiring a rise (default: off)
+- `weight` – per-source weight (0.1–10, default 1.0) used by the `weighted` aggregation strategy
 - `spike_rise_percent` – percentage rise to trigger a humidity spike
 - `spike_window_minutes` – time window for spike baseline comparison
 - `spike_ignore_outdoor` – per-area toggle to bypass outdoor absolute humidity comparison for spike detection (default: off)
@@ -170,6 +172,19 @@ These area entries are consumed by features and cards as structured inputs rathe
 - The card can highlight which specific area source is currently contributing to a humidity, CO2, or temperature trigger.
 
 This makes Sensor Control more than a simple per-metric override table. It also becomes the place where multi-room sensor intent is described for FAN-related features.
+
+### Multi-source aggregation
+
+A device-level **Aggregation** group in the Sensor Control config flow chooses how the internal humidity source and all enabled, valid area sensors are combined into the "effective" indoor reading used by Humidity Control's balance-mode threshold checks:
+
+| Strategy | Behaviour |
+|----------|-----------|
+| `first_valid` (default) | Only the primary (internal) mapping is used — historical behaviour |
+| `max` | The source with the highest RH wins |
+| `avg` | Plain average of all valid sources |
+| `weighted` | Weighted average using each area's `weight` (the internal source has weight 1.0) |
+
+Unavailable or invalid sources never contribute. Per-area spike and high-humidity detection is **not** aggregated — each area is compared against the primary indoor source ("the rest of the house"), so a humid bathroom can't mask its own trigger or be diluted by dry areas.
 
 ## Practical Scenarios
 
