@@ -28,6 +28,16 @@ Main control interface for ventilation systems with real-time 31DA data.
 - **Configuration:** Enable feature, add card to dashboard, select FAN device
 - **Prerequisites:** Configure ramses_cc Message Events (31DA|10D0) and Send Packet Service
 
+### Floorplan Helper
+
+Generates a complete ha-floorplan bundle (SVG, CSS, managed rules) from your RAMSES topology — with floorplan-studio as the per-marker editor.
+
+- **Purpose:** Live graphical floorplan of your RAMSES system on an SVG plan
+- **Provides:** Badge markers with status ring, combined state captions, tap/hold/double-tap gestures, zone highlighting, pan/zoom, in-plan toolbar, studio project as single source of truth
+- **Documentation:** [Floorplan Helper](Floorplan-Helper) — [Getting Started](Floorplan-Getting-Started) — [Editing & Updating](Floorplan-Editing-and-Updating)
+- **Configuration:** Enable feature → seed/store a studio project → `floorplan_export` → paste card YAML
+- **Prerequisites:** ha-floorplan via HACS; floorplan-studio via HACS for editing
+
 ### Humidity Control (Balance)
 
 Automatic ventilation based on humidity levels and spikes, comparing indoor/outdoor absolute humidity.

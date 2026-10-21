@@ -13,6 +13,9 @@ Version 0.20.0
 - [FAN Configuration (Sensor Control)](Sensor-Control)
   - [FAN Map](FAN-Map) - Observability and configuration card
 - [HVAC Fan Card](HVAC-Fan-Card)
+- [Floorplan Helper](Floorplan-Helper)
+  - [Getting Started](Floorplan-Getting-Started)
+  - [Editing & Updating](Floorplan-Editing-and-Updating)
 - [Ramses Debugger](Ramses-Debugger)
 - [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
 - [Default Feature](Default-Feature)
