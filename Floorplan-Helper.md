@@ -96,3 +96,4 @@ There's also a `button.floorplan_export` entity for one-press regeneration.
 
 - **[ha-floorplan](https://github.com/ExperienceLovelace/ha-floorplan)** via HACS — we never ship `floorplan.js`; the export warns when the lovelace resource is missing.
 - **[floorplan-studio](https://github.com/tinkersoder/floorplan-studio)** via HACS — the editor. Technically optional (a generated elements SVG works without it) but it's where all per-marker editing happens.
+Back to: [Home](Home) | Prev: [HVAC Fan Card](HVAC-Fan-Card) | Next: [Getting Started](Floorplan-Getting-Started)

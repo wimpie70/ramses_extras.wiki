@@ -250,4 +250,4 @@ Reset with:
 - [Advanced Settings](Advanced-Settings) – Configuration export/import and debug settings
 - [FAN Configuration](Sensor-Control) – Configuration reference
 
-Back to: [Home](Home) | Prev: [HVAC Fan Card](HVAC-Fan-Card) | Next: [Hello World](Hello-World)
+Back to: [Home](Home) | Prev: [Floorplan Helper](Floorplan-Helper) | Next: [Hello World](Hello-World)

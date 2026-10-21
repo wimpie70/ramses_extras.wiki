@@ -89,3 +89,5 @@ Structural (always present): `rx-disc`, `rx-ring`, `rx-rotor`, `rx-name`, `rx-st
 - **Old rules linger in the card**: re-paste the card YAML — rules are only updated by pasting; files update themselves.
 - **Stale browser cache**: assets are hash-busted (`?v=…`) on restart — a plain reload after export is normally enough.
 - **A device taps but highlights only itself**: that's a pre-fix artifact — re-export regenerates the corrected zone actions.
+
+Back to: [Home](Home) | Prev: [Getting Started](Floorplan-Getting-Started) | Next: [Ramses Debugger](Ramses-Debugger)

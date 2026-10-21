@@ -233,4 +233,4 @@ The HVAC Fan Card includes a settings mode (gear icon) to:
 - Toggle **per-area Spike: Ignore Outdoor** – same option per area sensor, so individual rooms (bathroom, kitchen) can independently ignore outdoor conditions
 - Access advanced configuration options
 
-Back to: [Home](Home) | Prev: [FAN Configuration](Sensor-Control) | Next: [Ramses Debugger](Ramses-Debugger)
+Back to: [Home](Home) | Prev: [FAN Configuration](Sensor-Control) | Next: [Floorplan Helper](Floorplan-Helper)

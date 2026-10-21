@@ -83,4 +83,4 @@ Each marker is point-in-polygon tested against studio rooms (smallest containing
 - Hold → entity more-info; double-tap → device view popup
 - `Ctrl+wheel` / pinch zooms, drag pans while zoomed, double-click the drawing zooms in/resets
 
-Next: [Editing & Updating](Floorplan-Editing-and-Updating)
+Back to: [Home](Home) | Prev: [Floorplan Helper](Floorplan-Helper) | Next: [Editing & Updating](Floorplan-Editing-and-Updating)
