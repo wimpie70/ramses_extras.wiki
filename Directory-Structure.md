@@ -205,5 +205,5 @@ Thin wrapper files that forward to feature-specific implementations.
 
 Back to: [Home](Home)
 
-Prev: [Advanced Settings](Advanced-Settings)
+Prev: [Frontend Architecture](Frontend-Architecture)
 Next: [Development Guide](Development-Guide)

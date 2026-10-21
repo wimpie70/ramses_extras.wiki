@@ -45,4 +45,4 @@ zones:
 
 ---
 
-Back to: [Home](Home) | Prev: [Advanced Settings](Advanced-Settings) | Next: [Development Guide](Development-Guide)
+Back to: [Home](Home) | Prev: [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors) | Next: [Fan Control](Fan-Control)

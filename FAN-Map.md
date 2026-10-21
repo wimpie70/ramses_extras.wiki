@@ -136,4 +136,4 @@ The FAN Map uses these WebSocket commands (automatic):
 - [Concepts: Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors) – Understanding the components
 - [Zones](Zones) – Zone configuration guide
 
-Back to: [Home](Home) | Prev: [Concepts: Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors) | Next: [Concepts: Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
+Back to: [Home](Home) | Prev: [FAN Configuration](Sensor-Control) | Next: [HVAC Fan Card](HVAC-Fan-Card)

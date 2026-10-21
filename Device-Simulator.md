@@ -693,4 +693,5 @@ Scenarios are automatically discovered and registered by the framework.
 - [ramses_rf Protocol Library](https://github.com/ramses-rf/ramses_rf)
 
 Back to: [Home](Home)
-Prev: [Feature Catalog](Feature-Catalog)
+Prev: [Ramses Debugger](Ramses-Debugger)
+Next: [HA-Sim Test Tool](HA-Sim-Test-Tool)

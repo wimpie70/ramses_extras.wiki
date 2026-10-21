@@ -215,5 +215,5 @@ The HVAC Fan Card shows:
 When temp_control is active and cooling, the card reflects the bypass open state and the requested fan speed.
 
 Back to: [Home](Home)
-Prev: [CO2 Control](CO2-Control)
+Prev: [Humidity Control (Balance)](Humidity-Control)
 Next: [FAN Configuration (Sensor Control)](Sensor-Control)

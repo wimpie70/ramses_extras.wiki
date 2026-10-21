@@ -181,4 +181,4 @@ The architecture ensures that `.js` files for specific cards are **only loaded i
 
 Back to: [Home](Home)
 Prev: [Home Assistant Integration](Home-Assistant-Integration)
-Next: [Development Guide](Development-Guide)
+Next: [Directory Structure](Directory-Structure)

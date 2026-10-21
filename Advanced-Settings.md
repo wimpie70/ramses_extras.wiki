@@ -152,4 +152,4 @@ Using WebSocket method:
 
 ---
 
-Back to: [Home](Home) | Prev: [Fan Control](Fan-Control) | Next: [DIY Zone Valves](DIY-Zone-Valves)
+Back to: [Home](Home) | Prev: [Fan Control](Fan-Control) | Next: [System Architecture](System-Architecture)

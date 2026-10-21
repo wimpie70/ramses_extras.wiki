@@ -116,4 +116,4 @@ This shouldn't happen in sticky manual mode. If it does:
 - If showing **Manual** with no speed button pressed: You may have an old manual override active; press **Auto** to clear
 
 
-Back to: [Home](Home) | Prev: [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors) | Next: [Advanced Settings](Advanced-Settings)
+Back to: [Home](Home) | Prev: [DIY Zone Valves](DIY-Zone-Valves) | Next: [Advanced Settings](Advanced-Settings)

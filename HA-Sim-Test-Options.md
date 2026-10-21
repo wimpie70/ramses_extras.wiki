@@ -70,4 +70,4 @@ python -m tools.ha_sim_test --wait-scale-blind 0.3 --wait-floor-blind 2
 python -m tools.ha_sim_test --reports-dir /tmp/my_reports
 ```
 
-Back to: [HA-Sim Test Tool](HA-Sim-Test-Tool)
+Back to: [HA-Sim Test Tool](HA-Sim-Test-Tool) | Prev: [HA-Sim Test Tool](HA-Sim-Test-Tool) | Next: [Test Recipes](HA-Sim-Test-Recipes)

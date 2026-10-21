@@ -56,3 +56,5 @@ After each run, reports are written to `~/.local/share/ramses_extras/ha_sim_repo
 ## In-repo documentation
 
 The complete technical reference (log monitor design, wait scaling internals, services tested, troubleshooting) is in [`docs/HA_SIM_TEST_TOOL.md`](https://github.com/wimpie70/ramses_extras/blob/main/docs/HA_SIM_TEST_TOOL.md) in the repo.
+
+Back to: [Home](Home) | Prev: [Device Simulator](Device-Simulator) | Next: [Command-line Options](HA-Sim-Test-Options)

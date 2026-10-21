@@ -171,5 +171,5 @@ See:
 - [Getting Started (Users)](Getting-Started-Users)
 
 Back to: [Home](Home)
-Prev: [FAN Configuration (Sensor Control)](Sensor-Control)
+Prev: [Advanced Settings](Advanced-Settings)
 Next: [Feature System](Feature-System)

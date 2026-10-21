@@ -83,5 +83,5 @@ The Default Feature registers:
 
 ---
 
-Back to: [Home](Home) | Prev: [Ramses Debugger](Ramses-Debugger) | Next: [Hello World](Hello-World)
+Back to: [Home](Home) | Prev: [Test Recipes](HA-Sim-Test-Recipes) | Next: [Hello World](Hello-World)
 

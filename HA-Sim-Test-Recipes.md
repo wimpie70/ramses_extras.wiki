@@ -199,4 +199,4 @@ The 10 structural recipes (R39, R48, R49, R51–R57) have been converted to pyte
 | R51–R57 | Converted to pytest in ramses_rf/ramses_cc |
 | R59 | Removed — functionality covered by R58 |
 
-Back to: [HA-Sim Test Tool](HA-Sim-Test-Tool)
+Back to: [HA-Sim Test Tool](HA-Sim-Test-Tool) | Prev: [Command-line Options](HA-Sim-Test-Options) | Next: [Default Feature](Default-Feature)
