@@ -4,83 +4,59 @@ From zero to a live RAMSES floorplan on your dashboard.
 
 ## Prerequisites
 
-1. **[ha-floorplan](https://github.com/ExperienceLovelace/ha-floorplan)** installed via HACS (provides `custom:floorplan-card` + `floorplan.js`)
-2. **[floorplan-studio](https://github.com/tinkersoder/floorplan-studio)** installed via HACS — the editor where all per-marker work happens
+1. **[ha-floorplan-studio](https://github.com/vespassassina/ha-floorplan-studio)** installed — the editor (its plan lives in HA storage)
+2. **[ha-floorplan](https://github.com/ExperienceLovelace/ha-floorplan)** via HACS — only needed for the generated `custom:floorplan-card` output
 3. **Floorplan Helper** feature enabled: *Settings → Devices & Services → ramses_extras → Configure → Features → Floorplan Helper*
 
-## Step 1 — Get your building SVG
+## Step 1 — The control view
 
-Three options:
-
-- **Draw your own** in Inkscape (or any SVG editor). Name room elements `area.<slug>` — e.g. `area.woonkamer` — since that's what zone highlighting and studio room matching target. Upload it with `floorplan_upload_svg`, or copy it to `config/www/ramses_extras/floorplan/` manually.
-- **Trace a raster image** inside floorplan-studio — draw room polygons over a photo/scan of your plan. Studio exports the drawing as SVG.
-- **Use the generated elements SVG** — `svg_mode: generated` (default) needs no drawing at all; devices are laid out schematically per area. Good for a first look.
-
-## Step 2 — Seed the studio project
-
-Placing every marker by hand is tedious — let the seeder pre-place them:
+One dashboard view, three cards:
 
 ```yaml
-action: ramses_extras.floorplan_seed_studio
-data:
-  floors:
-    begane grond: /local/ramses_extras/floorplan/plattegrond-bg.svg
-    1e verdieping: /local/ramses_extras/floorplan/plattegrond-1e.svg
+- type: custom:ramses-floorplan-actions   # the control surface
+
+- type: custom:ramses-editor-embed       # the editor, inline
+  editor: hfs
+  height: 72vh
+
+- type: custom:hfs-floorplan-card        # the map, rendered
+  tap_action: none                       # our gestures own the tap
+  hold_action: more-info
+  detail: full                           # keep every marker visible when zoomed out
 ```
 
-The response contains `project_json` — a complete studio project with your SVG's rooms as studio rooms and a marker per device, placed at its room's centroid (matched via the device's HA area). Devices without a matching room park in a staging strip below the canvas.
+## Step 2 — Draw the map
 
-**In studio:** *Projects → Import JSON* → paste → done. Drag the staging-row stragglers into rooms.
+Draw walls, rooms and doors in the embedded editor — a trace image of a scanned plan can sit underneath. Multi-floor layouts just work: each floor is its own device/room list. Name rooms meaningfully — the ⚙ Zones panel and area sync key off room names/areas.
 
-Already have a project? Pass it as `project_json` — floors match by name, missing rooms are added, existing markers are skipped, your background and studio edits are preserved.
+## Step 3 — Add devices
 
-> **Tip:** seeding also stamps each marker's gestures (`elementId`, zone-aware `call-service` actions, `ramsesZone`) so studio's right panel shows the real semantics — and studio's own YAML export produces working actions verbatim.
+**＋ Add devices** on the actions card seeds every RAMSES device and `_extras` entity (DIY valve covers, sensors) missing from the layout — placed at its room's centroid when the device's HA area matches, parked in a strip otherwise. Drag them into position; everything autosaves.
 
-## Step 3 — Store the project
+> A marker is a *per-floor* record — the same entity may appear on several floors. Moving one to another floor means placing it there and deleting the old copy.
 
-After any studio session: *Projects → Export JSON* → call:
+## Step 4 — Sync areas (optional, recommended)
 
-```yaml
-action: ramses_extras.floorplan_store_project
-data:
-  project_json: |
-    <paste here>
-```
+**Sync areas → HA** links each room to an HA area (creating it if missing) and sets the HA area of every entity whose marker sits inside that room — so the drawing drives real areas for dashboards and automations. Explicit one-way action; the editor stays in charge.
 
-This writes the canonical `latest.json` the export compiles from (plus a timestamped backup). Studio's browser storage is not the SSOT — the stored project is.
+## Step 5 — The map card
 
-## Step 4 — Export
+The `custom:hfs-floorplan-card` from step 1 renders the layout natively (2D/2.5D/3D, themes, zoom) and our overlay supplies the RAMSES layer: icons, domain colours (HVAC dark green, heat dark blue), state colours, proportional fan spin, captions, zone highlights and taps.
 
-```yaml
-action: ramses_extras.floorplan_export
-```
+Want the full-fidelity output instead — or alongside? A generated **`custom:floorplan-card`** (ha-floorplan) is produced automatically on every save: the merged SVG + `rx-*` status rules + captions + zone classes, applied in place to matching cards. `Export ⇒` / `⇒ Update cards` on the actions card do it manually when needed.
 
-(or press the `button.floorplan_export` entity, or the export button in the plan's toolbar)
+## Step 6 — Zones
 
-The response contains the paste-ready `card_yaml`. Generated files land under `/local/ramses_extras/floorplan/generated/` — **stable URLs**, re-exports never change them. A persistent notification summarizes what changed since last export (devices added/removed/renamed).
+In the actions card's **⚙ Zones**: pick the zone owner (e.g. the FAN), tick the rooms it serves and the devices that belong to it (DIY valves, extra sensors), pick the highlight colour. Changes save instantly — they live in our options, not the layout JSON — and mirror onto the editor's selection both ways.
 
-## Step 5 — Add the card once
-
-Paste the `card_yaml` into a dashboard view. It references the merged SVG + stylesheet by stable path — visual re-exports need no re-paste. Only a *rules* change (new devices, changed gestures) requires re-pasting the rules block.
-
-## Step 6 — Sync areas (optional, recommended)
-
-Studio knows where markers sit; HA should know too:
-
-```yaml
-action: ramses_extras.floorplan_sync_areas
-data:
-  create_areas: true
-  dry_run: true   # check the report first
-```
-
-Each marker is point-in-polygon tested against studio rooms (smallest containing room wins), and the entity's `area_id` is written — studio rooms become real HA areas. Re-run `floorplan_export` afterwards.
+Tap the owner marker on any card → the zone highlights on **every** open floorplan card, synced via an HA event.
 
 ## Verify it works
 
-- FAN spins proportional to speed; state caption shows live values
-- Tap a zone parent → served rooms hatch, bound devices ring — on *every* open floorplan card
-- Hold → entity more-info; double-tap → device view popup
-- `Ctrl+wheel` / pinch zooms, drag pans while zoomed, double-click the drawing zooms in/resets
+- FAN icon spins proportional to speed; state colours follow heat/window/offline
+- Tap the fan → its zone's rooms + devices highlight — on both the hfs card and generated cards
+- Double-tap → hvac device popup; hold → more-info
+- Edit the map → ~3 s later "Saved", and generated cards regenerate on their own
+- Switch floors — zones and icons follow per floor
 
 Back to: [Home](Home) | Prev: [Floorplan Helper](Floorplan-Helper) | Next: [Editing & Updating](Floorplan-Editing-and-Updating)
