@@ -8,7 +8,7 @@ Floorplan Helper discovers your RAMSES topology (FAN, zones/TRVs, controller, DH
 
 The plan displays two ways, both fed by the same layout:
 
-- **hfs's own card** (`custom:hfs-floorplan-card`) — native 2D/2.5D/3D renderer. Our overlay adds RAMSES icons, domain colours (HVAC dark green, heat dark blue), live state colours, proportional fan spin, state captions, zone highlights and tap/double-tap gestures.
+- **hfs's own card** (`custom:floorplan-studio-card`) — native 2D/2.5D/3D renderer. Our overlay adds RAMSES icons, domain colours (HVAC dark green, heat dark blue), live state colours, proportional fan spin, state captions, zone highlights and tap/double-tap gestures.
 - **Generated [ha-floorplan](https://github.com/ExperienceLovelace/ha-floorplan) card** (`custom:floorplan-card`) — the full-fidelity output: merged SVG + the `rx-*` status layer + managed rules + captions + zone classes. Regenerates automatically on every save.
 
 | Page | For |

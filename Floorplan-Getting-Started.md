@@ -19,8 +19,9 @@ One dashboard view, three cards:
   editor: hfs
   height: 72vh
 
-- type: custom:hfs-floorplan-card        # the map, rendered
+- type: custom:floorplan-studio-card        # the map, rendered
   tap_action: none                       # our gestures own the tap
+
   hold_action: more-info
   detail: full                           # keep every marker visible when zoomed out
 ```
@@ -41,7 +42,9 @@ Draw walls, rooms and doors in the embedded editor — a trace image of a scanne
 
 ## Step 5 — The map card
 
-The `custom:hfs-floorplan-card` from step 1 renders the layout natively (2D/2.5D/3D, themes, zoom) and our overlay supplies the RAMSES layer: icons, domain colours (HVAC dark green, heat dark blue), state colours, proportional fan spin, captions, zone highlights and taps.
+> Both studios installed? The legacy tinkersoder card and hfs both claim the `floorplan-studio-card` element name. Use our renamed copy `custom:hfs-floorplan-card` instead — the overlay attaches to either tag.
+
+The `custom:floorplan-studio-card` from step 1 renders the layout natively (2D/2.5D/3D, themes, zoom) and our overlay supplies the RAMSES layer: icons, domain colours (HVAC dark green, heat dark blue), state colours, proportional fan spin, captions, zone highlights and taps.
 
 Want the full-fidelity output instead — or alongside? A generated **`custom:floorplan-card`** (ha-floorplan) is produced automatically on every save: the merged SVG + `rx-*` status rules + captions + zone classes, applied in place to matching cards. `Export ⇒` / `⇒ Update cards` on the actions card do it manually when needed.
 
