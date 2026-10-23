@@ -1,6 +1,6 @@
 # Floorplan — Editing & Updating
 
-The golden rule: **edit in the hfs editor — its stored layout is the single source of truth.** There is no second place to configure geometry, rooms or marker positions.
+The golden rule: **edit in the hfs editor — its stored layout is the single source of truth for geometry.** There is no second place for walls, rooms, doors or marker positions. The RAMSES-specific layer — icons, colours, captions, zones, gestures — is *not* part of the plan: it lives in our options and is applied to the cards by the overlay and the generated rules.
 
 ## The edit loop
 

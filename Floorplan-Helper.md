@@ -4,7 +4,7 @@ A live, graphical view of your RAMSES system on a floorplan — without hand-wri
 
 ## Overview
 
-Floorplan Helper discovers your RAMSES topology (FAN, zones/TRVs, controller, DHW, remotes, sensors, gateways — plus non-RAMSES helpers like DIY valve covers) and puts it on a plan you draw in **[ha-floorplan-studio](https://github.com/vespassassina/ha-floorplan-studio)** (hfs). The editor's stored layout is the **single source of truth** for geometry, rooms and marker positions — there is no second place to configure a marker.
+Floorplan Helper discovers your RAMSES topology (FAN, zones/TRVs, controller, DHW, remotes, sensors, gateways — plus non-RAMSES helpers like DIY valve covers) and puts it on a plan you draw in **[ha-floorplan-studio](https://github.com/vespassassina/ha-floorplan-studio)** (hfs). The editor's stored layout is the **single source of truth** for geometry, rooms and marker positions — the RAMSES layer on top (icons, colours, captions, zones, gestures) is ours, applied to the cards at render time and stored in our own options, never written into the plan.
 
 The plan displays two ways, both fed by the same layout:
 
