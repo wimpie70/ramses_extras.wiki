@@ -52,13 +52,13 @@ Want the full-fidelity output instead — or alongside? A generated **`custom:fl
 
 In the actions card's **⚙ Zones**: pick the zone owner (e.g. the FAN), tick the rooms it serves and the devices that belong to it (DIY valves, extra sensors), pick the highlight colour. Changes save instantly — they live in our options, not the layout JSON — and mirror onto the editor's selection both ways.
 
-Tap the owner marker on any card → the zone highlights on **every** open floorplan card, synced via an HA event.
+Tap the owner marker on any card → the zone highlights on **every** open floorplan card, synced via an HA event. Selecting it in the editor paints the rooms right on the canvas too — child zones each in their own colour.
 
 ## Verify it works
 
 - FAN icon spins proportional to speed; state colours follow heat/window/offline
-- Tap the fan → its zone's rooms + devices highlight — on both the hfs card and generated cards
-- Double-tap → hvac device popup; hold → more-info
+- Tap/select the fan → its zone's rooms + devices highlight — on the hfs card, the editor canvas, and generated cards
+- Double-click → hvac device popup (card and editor); hold → more-info
 - Edit the map → ~3 s later "Saved", and generated cards regenerate on their own
 - Switch floors — zones and icons follow per floor
 

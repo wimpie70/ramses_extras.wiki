@@ -46,7 +46,7 @@ Configured in the actions card's **⚙ Zones** panel:
 
 Everything is synced both ways with the hfs editor's selection — click the fan marker and its zone loads; shift-click markers to toggle membership; hfs can't multi-select rooms, so room membership shows as the painted highlight instead.
 
-Gestures on the card: **tap** owner → toggle zone everywhere (server-side + HA event, works across dashboards), **double-tap** any device → the device popup (hvac-fan card for FAN/HVAC), **hold** → more-info. Panning still pans — a >6 px drag never fires a tap.
+Gestures: **tap** owner on a card → toggle zone everywhere (server-side + HA event, works across dashboards); **select** it in the editor → the same rooms tint right on the canvas. **Double-click** any device — card or editor — opens the device popup (hvac-fan card for FAN/HVAC); **hold** on the card → more-info. Panning still pans — a >6 px drag never fires a tap. A parent zone rolls up its children: each child zone's rooms and markers light in *their own* zone colour, not the parent's.
 
 ## The rx-* status layer (generated cards)
 
