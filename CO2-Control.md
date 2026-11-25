@@ -203,10 +203,7 @@ worst (highest) triggered CO2 value:
   hysteresis.
 - The demand goes through the fan-speed arbiter, so higher-priority
   automations can still overrule it.
-- **Fan mode** setting: `auto` uses the bands (default); `low` / `medium` /
-  `high` demand a fixed mode instead — useful because low/mid/high
-  percentages are installation-specific (dipswitches / 2411 parameters) and
-  a "medium" on an over-capacity unit can already be plenty.
+- Tune the escalation with the thresholds themselves: a lower trigger threshold ventilates earlier; a very high `high_threshold` means the fan never escalates to high (useful at night or with a noisy unit).
 
 ### Per-Area Thresholds and Band
 
