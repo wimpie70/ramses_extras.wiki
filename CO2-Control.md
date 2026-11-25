@@ -57,17 +57,19 @@ CO2 Control supports both built-in and external sensors:
 
 For multi-room setups, configure area sensors in Sensor Control:
 
+Area sensors are configured in the Sensor Control config flow (or YAML):
+
 ```yaml
 area_sensors:
   - area_id: "bedroom"
+    area_co2_enabled: true
     co2_entity: "sensor.bedroom_co2"
     zone_id: "bedroom"  # Links to zones configuration
-    enabled: true
-  
+
   - area_id: "office"
+    area_co2_enabled: true
     co2_entity: "sensor.office_co2"
     zone_id: "office"
-    enabled: true
 ```
 
 CO2 Control will:
@@ -84,7 +86,7 @@ CO2 Control provides configurable entities:
 | `switch.co2_control_{device_id}` | Switch | Enable/disable CO2 control | Off |
 | `number.co2_threshold_{device_id}` | Number | CO2 trigger level | 1000 ppm |
 | `number.co2_activation_hysteresis_{device_id}` | Number | Buffer above threshold | 100 ppm |
-| `number.co2_deactivation_hysteresis_{device_id}` | Number | Buffer below threshold | 100 ppm |
+| `number.co2_deactivation_hysteresis_{device_id}` | Number | Buffer below threshold | −100 ppm |
 
 Recommended thresholds:
 - **Bedrooms**: 800-1000 ppm
@@ -184,45 +186,50 @@ The top button row includes a **CO2 Control** toggle:
 - **On** – CO2 Control is active and monitoring sensors
 - **Off** – CO2 Control is disabled, automation will not run
 
-## Services
+## Stepped Demand Bands
 
-CO2 Control provides these services:
+While CO2 control is active, the demanded fan speed is a stepped band based
+on the worst (highest) triggered CO2 value:
 
-### Enable/Disable CO2 Control
+| worst CO2 level | demand |
+|---|---|
+| below `medium_threshold` (default 1200 ppm) | `fan_low` |
+| `medium_threshold` – `high_threshold` (default 1500 ppm) | `fan_medium` |
+| above `high_threshold` | `fan_high` |
+
+- The activation hysteresis doubles as the anti-flap margin: a band only
+  steps *down* when CO2 falls below the lower threshold minus the hysteresis.
+- The demand goes through the fan-speed arbiter, so higher-priority
+  automations can still overrule it.
+- **Fan mode** setting: `auto` uses the bands (default); `low` / `medium` /
+  `high` demand a fixed mode instead — useful because low/mid/high
+  percentages are installation-specific (dipswitches / 2411 parameters) and
+  a "medium" on an over-capacity unit can already be plenty.
+
+### Per-Area Thresholds and Bands
+
+Each area sensor can override the global values in its Sensor Control
+mapping:
+
+| field | meaning |
+|---|---|
+| `co2_threshold_entity` | optional entity (e.g. input_number) with a dynamic threshold |
+| `co2_threshold` | static threshold for this area |
+| `co2_medium_threshold` / `co2_high_threshold` | per-area band thresholds; 0 = inherit global |
+
+**Threshold precedence**: a set-and-available threshold entity wins;
+otherwise the static value applies; if neither is set the global default is
+used.
+
+## Enabling and Disabling
+
+Use the `switch.co2_control_{device_id}` entity to enable or disable CO2
+control — manually, or from your own automations:
 
 ```yaml
-service: ramses_extras.enable_co2_control
-data:
-  device_id: "32:153289"
-```
-
-```yaml
-service: ramses_extras.disable_co2_control
-data:
-  device_id: "32:153289"
-```
-
-### Set Zone Threshold
-
-Set per-zone CO2 thresholds (overrides global threshold):
-
-```yaml
-service: ramses_extras.set_zone_threshold
-data:
-  device_id: "32:153289"
-  zone_id: "bedroom"
-  threshold: 800
-```
-
-### Trigger CO2 Boost
-
-Manually trigger maximum ventilation:
-
-```yaml
-service: ramses_extras.trigger_co2_boost
-data:
-  device_id: "32:153289"
-  duration_minutes: 30
+service: switch.turn_off
+target:
+  entity_id: switch.co2_control_32_153289
 ```
 
 ## Automation Coordination
