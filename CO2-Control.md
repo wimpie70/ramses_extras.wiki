@@ -188,17 +188,19 @@ The top button row includes a **CO2 Control** toggle:
 
 ## Stepped Demand Bands
 
-While CO2 control is active, the demanded fan speed is a stepped band based
-on the worst (highest) triggered CO2 value:
+The fan baseline already runs at low speed continuously, so demanding
+`fan_low` would change nothing — control starts at medium. While CO2
+control is active, the demanded fan speed is a stepped band based on the
+worst (highest) triggered CO2 value:
 
 | worst CO2 level | demand |
 |---|---|
-| below `medium_threshold` (default 1000 ppm) | `fan_low` |
-| `medium_threshold` – `high_threshold` (default 1200 ppm) | `fan_medium` |
+| below `high_threshold` (default 1200 ppm) | `fan_medium` |
 | above `high_threshold` | `fan_high` |
 
-- The activation hysteresis doubles as the anti-flap margin: a band only
-  steps *down* when CO2 falls below the lower threshold minus the hysteresis.
+- The activation hysteresis doubles as the anti-flap margin: the high band
+  only steps *down* when CO2 falls below `high_threshold` minus the
+  hysteresis.
 - The demand goes through the fan-speed arbiter, so higher-priority
   automations can still overrule it.
 - **Fan mode** setting: `auto` uses the bands (default); `low` / `medium` /
@@ -206,7 +208,7 @@ on the worst (highest) triggered CO2 value:
   percentages are installation-specific (dipswitches / 2411 parameters) and
   a "medium" on an over-capacity unit can already be plenty.
 
-### Per-Area Thresholds and Bands
+### Per-Area Thresholds and Band
 
 Each area sensor can override the global values in its Sensor Control
 mapping:
@@ -215,7 +217,7 @@ mapping:
 |---|---|
 | `co2_threshold_entity` | optional entity (e.g. input_number) with a dynamic threshold |
 | `co2_threshold` | static threshold for this area |
-| `co2_medium_threshold` / `co2_high_threshold` | per-area band thresholds; 0 = inherit global |
+| `co2_high_threshold` | per-area high band threshold; 0 = inherit global |
 
 **Threshold precedence**: a set-and-available threshold entity wins;
 otherwise the static value applies; if neither is set the global default is
