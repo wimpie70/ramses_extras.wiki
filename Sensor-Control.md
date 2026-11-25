@@ -149,7 +149,6 @@ An area sensor entry lets you describe one room or zone contribution for a FAN d
 - `temperature_entity`
 - `humidity_entity`
 - optional `co2_entity`
-- optional `co2_threshold_entity`
 - optional `comfort_temperature_entity` – per-area comfort temperature target (any HA entity with a numeric state: `input_number`, `number`, `sensor`, `climate` current temperature, etc.)
 - fallback `co2_threshold`
 - `zone_id`

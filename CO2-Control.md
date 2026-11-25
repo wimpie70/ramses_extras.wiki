@@ -212,13 +212,10 @@ mapping:
 
 | field | meaning |
 |---|---|
-| `co2_threshold_entity` | optional entity (e.g. input_number) with a dynamic threshold |
 | `co2_threshold` | static threshold for this area |
 | `co2_high_threshold` | per-area high band threshold; 0 = inherit global |
 
-**Threshold precedence**: a set-and-available threshold entity wins;
-otherwise the static value applies; if neither is set the global default is
-used.
+If an area has no static `co2_threshold`, the global default applies.
 
 ## Enabling and Disabling
 
