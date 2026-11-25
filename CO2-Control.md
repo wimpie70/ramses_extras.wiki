@@ -84,9 +84,9 @@ CO2 Control provides configurable entities:
 | Entity | Type | Purpose | Default |
 |--------|------|---------|---------|
 | `switch.co2_control_{device_id}` | Switch | Enable/disable CO2 control | Off |
-| `number.co2_threshold_{device_id}` | Number | CO2 trigger level | 1000 ppm |
-| `number.co2_activation_hysteresis_{device_id}` | Number | Buffer above threshold | 100 ppm |
-| `number.co2_deactivation_hysteresis_{device_id}` | Number | Buffer below threshold | −100 ppm |
+| `number.co2_threshold_{device_id}` | Number | CO2 trigger level | 800 ppm |
+| `number.co2_activation_hysteresis_{device_id}` | Number | Buffer above threshold | 25 ppm |
+| `number.co2_deactivation_hysteresis_{device_id}` | Number | Buffer below threshold | −25 ppm |
 
 Recommended thresholds:
 - **Bedrooms**: 800-1000 ppm
@@ -143,14 +143,14 @@ CO2 Control creates these entities:
 
 ## Default Threshold Values
 
-- **Standard threshold**: 1000 ppm
+- **Standard threshold**: 800 ppm
 - **Range**: 400-2000 ppm
 - **Step**: 50 ppm
 
 You can adjust the threshold per device based on your needs:
 - Lower (800 ppm) – More sensitive, for sensitive individuals
-- Standard (1000 ppm) – Good balance for most homes
-- Higher (1200+ ppm) – Less sensitive, for well-ventilated spaces
+- Standard (800 ppm) – Health-aligned, good balance for most homes
+- Higher (1000+ ppm) – Less sensitive, energy-conservative
 
 ## HVAC Fan Card Integration
 
@@ -193,8 +193,8 @@ on the worst (highest) triggered CO2 value:
 
 | worst CO2 level | demand |
 |---|---|
-| below `medium_threshold` (default 1200 ppm) | `fan_low` |
-| `medium_threshold` – `high_threshold` (default 1500 ppm) | `fan_medium` |
+| below `medium_threshold` (default 1000 ppm) | `fan_low` |
+| `medium_threshold` – `high_threshold` (default 1200 ppm) | `fan_medium` |
 | above `high_threshold` | `fan_high` |
 
 - The activation hysteresis doubles as the anti-flap margin: a band only
