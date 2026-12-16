@@ -115,6 +115,28 @@ Notes:
 - `relative_humidity_maximum` is `number.relative_humidity_maximum_{device_id}` — raise it to boost longer, lower it to end the boost sooner.
 - Balance mode has no separate recovery path: the high-indoor-RH decision re-evaluates continuously and simply stops demanding ventilation once the effective indoor RH is back in range (see [Multi-source aggregation](Sensor-Control#multi-source-aggregation) for how the "effective" indoor reading is composed).
 
+### Overrun — Fan Keeps Running After the Boost
+
+When a boost ends, the fan normally drops straight back to whatever the rest of the system demands. With the **overrun** enabled, the fan instead keeps running at a **lower, configurable speed** for a set time after the humidity program finishes — similar to the built-in overrun of e.g. Orcon humidity control. This helps extract the remaining moist air that lingers after a shower without the noise of the full boost speed.
+
+Two entities control the overrun:
+
+| Entity | Type | Purpose | Default |
+|--------|------|---------|---------|
+| `number.overrun_minutes_{device_id}` | Number | Overrun duration in minutes; **0 disables the overrun** | 0 |
+| `select.overrun_speed_{device_id}` | Select | Fan speed during the overrun: `low` or `medium` | medium |
+
+Behavior details:
+
+- The overrun starts whenever an active boost (spike or balance) ends because humidity is back in range — it does not require a minimum boost duration.
+- A **veto always wins**: if ventilating would make things worse (outdoor air wetter than indoor), no overrun starts and a running overrun is cancelled.
+- If humidity rises again during the overrun, the normal boost reactivates immediately and the overrun timer is cancelled.
+- Turning `switch.dehumidify_{device_id}` off cancels the overrun — an explicit off means off.
+- Setting `overrun_minutes` to 0 while an overrun is running ends it immediately.
+- When zones are configured, the triggering zone demand stays registered during the overrun, so (future) zone valves would stay open for the room that triggered the boost.
+- `binary_sensor.dehumidifying_active_{device_id}` stays **on** during the overrun, with attribute `control_mode: overrun`.
+- Other features can still overrule the overrun speed through the fan-speed arbiter (e.g. CO2 control demanding a higher speed).
+
 ## Configuration
 
 ### Prerequisites
@@ -136,6 +158,8 @@ The feature provides these configurable entities:
 | `number.relative_humidity_minimum_{device_id}` | Number | Minimum humidity threshold | 40% |
 | `number.relative_humidity_maximum_{device_id}` | Number | Maximum humidity threshold | 60% |
 | `number.absolute_humidity_offset_{device_id}` | Number | Offset for calculations | 0.4 g/m³ |
+| `number.overrun_minutes_{device_id}` | Number | Post-boost overrun minutes (0 = off) | 0 |
+| `select.overrun_speed_{device_id}` | Select | Fan speed during overrun | medium |
 | `binary_sensor.dehumidifying_active_{device_id}` | Binary Sensor | Shows when active | — |
 
 ### Area Sensor Configuration
@@ -171,6 +195,9 @@ area_sensors:
         ↓
 7. Fan returns to normal once the area RH is back at/below
    relative_humidity_maximum (see Recovery above)
+        ↓
+8. Optional overrun: fan keeps running at the configured
+   overrun speed for overrun_minutes before stepping aside
 ```
 
 ## Integration with Zones
@@ -192,6 +219,8 @@ Humidity Control creates these entities:
 | `number.relative_humidity_minimum_{device_id}` | Number | Minimum humidity threshold |
 | `number.relative_humidity_maximum_{device_id}` | Number | Maximum humidity threshold |
 | `number.absolute_humidity_offset_{device_id}` | Number | Offset for calculations |
+| `number.overrun_minutes_{device_id}` | Number | Post-boost overrun minutes (0 = off) |
+| `select.overrun_speed_{device_id}` | Select | Fan speed during overrun |
 | `binary_sensor.dehumidifying_active_{device_id}` | Binary Sensor | Shows when dehumidification is active |
 
 **Provided by Default Feature:**
@@ -297,6 +326,7 @@ The automation uses these control modes:
 - **idle** – No humidity control active
 - **balance** – Balancing indoor/outdoor absolute humidity
 - **spike_boost** – Responding to area humidity spike
+- **overrun** – Post-boost overrun at reduced speed
 - **manual** – Dehumidification switch manually turned on
 
 Back to: [Home](Home) | Prev: [CO2 Control](CO2-Control) | Next: [Temp Control (Bypass)](Temp-Control)
