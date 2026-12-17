@@ -119,22 +119,28 @@ Notes:
 
 When a boost ends, the fan normally drops straight back to whatever the rest of the system demands. With the **overrun** enabled, the fan instead keeps running at a **lower, configurable speed** for a set time after the humidity program finishes — similar to the built-in overrun of e.g. Orcon humidity control. This helps extract the remaining moist air that lingers after a shower without the noise of the full boost speed.
 
-Two entities control the overrun:
+The overrun is configured **per area** in the sensor_control area editor, with device-level entities as fallback:
 
-| Entity | Type | Purpose | Default |
-|--------|------|---------|---------|
-| `number.overrun_minutes_{device_id}` | Number | Overrun duration in minutes; **0 disables the overrun** | 0 |
-| `select.overrun_speed_{device_id}` | Select | Fan speed during the overrun: `low` or `medium` | medium |
+| Setting | Where | Purpose | Default |
+|---------|-------|---------|---------|
+| `overrun_minutes` | Area editor (per area sensor) | Overrun duration for that area: **-1 = inherit** the device entities, **0 = no overrun** for this area, 1-120 minutes | -1 (inherit) |
+| `overrun_speed` | Area editor (per area sensor) | `inherit`, `low` or `medium` | inherit |
+| `number.overrun_minutes_{device_id}` | Entity (device-level fallback) | Overrun duration when the area has no override; **0 disables** the fallback overrun | 0 |
+| `select.overrun_speed_{device_id}` | Entity (device-level fallback) | Fallback speed: `low` or `medium` | medium |
+
+The device-level entities can also be adjusted in the humidity_control config flow — both write the same underlying settings, so editing either side updates both.
+
+**Multiple areas overrun independently.** When several areas triggered the same boost, each gets its own overrun timer with its own speed and duration. The fan-speed arbiter resolves them exactly like competing feature demands: the highest requested speed wins, and as each area's timer expires the fan steps down through the remaining ones. A bathroom can therefore overrun at low speed for 30 minutes while the kitchen's 10-minute medium overrun has already ended.
 
 Behavior details:
 
-- The overrun starts whenever an active boost (spike or balance) ends because humidity is back in range — it does not require a minimum boost duration.
-- A **veto always wins**: if ventilating would make things worse (outdoor air wetter than indoor), no overrun starts and a running overrun is cancelled.
-- If humidity rises again during the overrun, the normal boost reactivates immediately and the overrun timer is cancelled.
-- Turning `switch.dehumidify_{device_id}` off cancels the overrun — an explicit off means off.
-- Setting `overrun_minutes` to 0 while an overrun is running ends it immediately.
+- The overrun starts whenever an active boost (spike or balance) ends because humidity is back in range — it does not require a minimum boost duration. Triggers without a real area (e.g. indoor-wide spikes) use the device-level entities.
+- A **veto always wins**: if ventilating would make things worse (outdoor air wetter than indoor), no overrun starts and all running overruns are cancelled.
+- If humidity rises again during an overrun, the normal boost reactivates immediately and the overrun timers are cancelled.
+- Turning `switch.dehumidify_{device_id}` off cancels all overruns — an explicit off means off.
+- Setting `overrun_minutes` to 0 while an overrun is running ends the overruns that rely on the device-level fallback; area-specific overrides are unaffected (set the area's own minutes to 0 to suppress those).
 - When zones are configured, the triggering zone demand stays registered during the overrun, so (future) zone valves would stay open for the room that triggered the boost.
-- `binary_sensor.dehumidifying_active_{device_id}` stays **on** during the overrun, with attribute `control_mode: overrun`.
+- `binary_sensor.dehumidifying_active_{device_id}` stays **on** while any overrun runs, with attributes `control_mode: overrun` and `overrun_speed` (the active speed, or the higher one when multiple areas overrun).
 - Other features can still overrule the overrun speed through the fan-speed arbiter (e.g. CO2 control demanding a higher speed).
 
 ## Configuration
