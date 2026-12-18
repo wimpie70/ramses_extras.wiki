@@ -23,6 +23,7 @@
 - [Hello World (Developer Example)](Hello-World)
 
 ## Misc
+- [Downgrading](Downgrading)
 - [Zones, Areas, REMs, Sensors](Concepts-Zones-Areas-REMs-Sensors)
 - [DIY Zone Valves](DIY-Zone-Valves)
 - [Fan Control](Fan-Control)
