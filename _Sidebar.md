@@ -15,6 +15,7 @@
   - [Getting Started](Floorplan-Getting-Started)
   - [Editing & Updating](Floorplan-Editing-and-Updating)
 - [Ramses Debugger](Ramses-Debugger)
+- [RAMSES RF UI](https://github.com/wimpie70/ramses_extras/blob/master/docs/RAMSES_RF_UI.md)
 - [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
   - [HA-Sim Test Tool](HA-Sim-Test-Tool)
     - [Command-line Options](HA-Sim-Test-Options)

@@ -87,6 +87,17 @@ Advanced debugging tools for RF protocol analysis and system troubleshooting.
 - **Configuration:** Enable feature, add debugger cards to dashboard
 - **Note:** No entities, UI-focused debugging feature
 
+### RAMSES RF UI
+
+An app-like view of your heating system: controllers, zones and devices, with device management and health.
+
+<a href="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/ramses-rf-ui/home-overview.png" target="_blank"><img src="https://raw.githubusercontent.com/wimpie70/ramses_extras/master/docs/ramses-rf-ui/home-overview.png" width="128" /></a>
+
+- **Purpose:** See and manage the whole `ramses_cc` heating system in one place
+- **Provides:** Sidebar panel (Home, Device management, Health, Settings), dashboard card `custom:ramses-rf-ui-home-card`, dashboard `RAMSES RF UI`; zone and device editing in the system schema
+- **Documentation:** [RAMSES RF UI](https://github.com/wimpie70/ramses_extras/blob/master/docs/RAMSES_RF_UI.md)
+- **Configuration:** Enable feature; the panel shows in the sidebar, add the card or the dashboard if wanted
+
 ## Development
 
 ### Device Simulator

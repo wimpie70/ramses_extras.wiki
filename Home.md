@@ -17,6 +17,7 @@ Version 0.20.0
   - [Getting Started](Floorplan-Getting-Started)
   - [Editing & Updating](Floorplan-Editing-and-Updating)
 - [Ramses Debugger](Ramses-Debugger)
+- [RAMSES RF UI](https://github.com/wimpie70/ramses_extras/blob/master/docs/RAMSES_RF_UI.md)
 - [Device Simulator](Device-Simulator) - ⚠️ Use only on dedicated system/container
 - [Default Feature](Default-Feature)
 - [Hello World (Developer Example)](Hello-World)
